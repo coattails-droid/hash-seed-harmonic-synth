@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="sunlight">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('coattails-theme');document.documentElement.setAttribute('data-theme',t==='warmgray'?'warmgray':'sunlight');}catch(e){document.documentElement.setAttribute('data-theme','sunlight');}})();</script>
 <title>Hash-Seed Harmonic Synthesizer</title>
 <meta name="description" content="One hash, one song. The Hash-Seed Harmonic Synthesizer deals each token its key, scale and pattern, and plays it on a turning sphere of 99 dots — Pythagorean tuning, A4 = 432 Hz.">
 <meta property="og:type" content="website">
@@ -74,9 +75,54 @@
   .lkf .socials a:hover { border-color: #ffc46e; color: #ffc46e; }
   .lkf .socials svg { width: 21px; height: 21px; fill: currentColor; }
   .lkf .fine { color: #9a937f; font-size: 14.5px; }
+
+  /* ---------- theme toggle (branding guide v1.1) ---------- */
+  html { color-scheme: dark; }
+  html[data-theme="warmgray"] { color-scheme: light; }
+  .theme-toggle{ display:flex; gap:2px; border:1px solid #3a3a3a; border-radius:999px; padding:2px; margin-top:14px; }
+  .theme-toggle button{ border:none; background:transparent; border-radius:999px; padding:6px 16px; }
+  .theme-toggle button[aria-pressed="true"]{ background:#04222a; color:#00f0ff; }
+  .theme-toggle button:focus-visible{ outline:2px solid #00f0ff; outline-offset:2px; }
+  /* ---------- Light (warm gray): text + buttons monochrome ----------
+     In Light every text and button color is warm-gray monochrome —
+     black / warm grays / warm off-whites, no spectrum or cyan.
+     The artwork itself is unchanged: the canvas visualizer, its
+     dots and note display, and the data graphics inside the
+     controls keep the synth's own colors in both themes. */
+  html[data-theme="warmgray"] body { background:#E8E4DC; color:#111110; }
+  html[data-theme="warmgray"] h1 { background:none; -webkit-background-clip:initial; background-clip:initial; color:#111110; }
+  html[data-theme="warmgray"] .credit { color:#3a352a; }
+  html[data-theme="warmgray"] .sub,
+  html[data-theme="warmgray"] .wt,
+  html[data-theme="warmgray"] .rlabel { color:#4a4436; }
+  html[data-theme="warmgray"] .sec { color:#111110 !important; }
+  html[data-theme="warmgray"] .readout { color:#111110; }
+  html[data-theme="warmgray"] .readout b { color:#111110; }
+  html[data-theme="warmgray"] .trait,
+  html[data-theme="warmgray"] .chord { color:#111110; }
+  html[data-theme="warmgray"] .note { color:#55503f; }
+  html[data-theme="warmgray"] button { background:#F4F0E6; color:#111110; border-color:#b9b2a2; }
+  html[data-theme="warmgray"] button:hover { background:#fffdf6; }
+  html[data-theme="warmgray"] button.on { background:#111110; color:#F5F2EB; border-color:#111110; }
+  html[data-theme="warmgray"] button.big { background:#111110; color:#F5F2EB; border-color:#111110; }
+  html[data-theme="warmgray"] button.big.playing { background:#F5F2EB; color:#111110; border-color:#111110; }
+  html[data-theme="warmgray"] select { background:#F4F0E6; color:#111110; border-color:#b9b2a2; }
+  html[data-theme="warmgray"] input[type=range] { accent-color:#111110; }
+  html[data-theme="warmgray"] .theme-toggle{ border-color:#b9b2a2; }
+  html[data-theme="warmgray"] .theme-toggle button{ background:transparent; color:#111110; }
+  html[data-theme="warmgray"] .theme-toggle button[aria-pressed="true"]{ background:#111110; color:#F5F2EB; }
+  html[data-theme="warmgray"] .theme-toggle button:focus-visible{ outline-color:#111110; }
+  html[data-theme="warmgray"] footer.lkf { border-top-color:#CFC9BB; }
+  html[data-theme="warmgray"] .lkf .socials a { border-color:#CFC9BB; color:#111110; }
+  html[data-theme="warmgray"] .lkf .socials a:hover { border-color:#111110; color:#111110; }
+  html[data-theme="warmgray"] .lkf .fine { color:#57534A; }
 </style>
 </head>
 <body>
+<div class="theme-toggle" role="group" aria-label="Theme">
+  <button type="button" data-set-theme="sunlight" aria-pressed="true">Dark</button>
+  <button type="button" data-set-theme="warmgray" aria-pressed="false">Light</button>
+</div>
 <h1>HASH-SEED HARMONIC SYNTHESIZER</h1>
 <div class="credit">Designed by Calvin Fought (Coattails) in collaboration with Muse.</div>
 <div class="row" style="margin-top:10px">
@@ -862,6 +908,27 @@ document.getElementById("newBtn").onclick=function(){
 dealAll(hash);
 applyState(); buildDots(); syncUI(); refreshReadout();
 draw();
+</script>
+<script>
+/* theme toggle wiring (branding guide v1.1) — chrome only; the
+   synth engine above is untouched and behaves identically in
+   both themes */
+(function(){
+  var btns=document.querySelectorAll("[data-set-theme]");
+  function sync(){
+    var t=document.documentElement.getAttribute("data-theme");
+    btns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-set-theme")===t ? "true" : "false"); });
+  }
+  btns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var t=b.getAttribute("data-set-theme");
+      document.documentElement.setAttribute("data-theme", t);
+      try{ localStorage.setItem("coattails-theme", t); }catch(e){}
+      sync();
+    });
+  });
+  sync();
+})();
 </script>
 </body>
 </html>
