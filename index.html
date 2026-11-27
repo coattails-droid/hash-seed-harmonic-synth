@@ -764,16 +764,19 @@ function buildKeyboard(){
   var kb=document.createElement("div");
   kb.style.cssText="position:relative;width:252px;height:58px;";
   var cur=eff("root");
+  /* Light (warmgray) renders the keyboard monochrome, matching the
+     other selected controls: black key, off-white label/dot */
+  var wg=document.documentElement.getAttribute("data-theme")==="warmgray";
   function keyInner(pc,small){
     var dc=DOT_COLORS[pc%DOT_COLORS.length], sel=pc===cur;
-    return '<div style="width:'+(small?4:6)+'px;height:'+(small?4:6)+'px;border-radius:50%;background:'+(sel?"#000":dc)+';opacity:'+(sel?0.8:0.55)+'"></div>'+
+    return '<div style="width:'+(small?4:6)+'px;height:'+(small?4:6)+'px;border-radius:50%;background:'+(sel?(wg?"#F5F2EB":"#000"):(wg?"#8a8578":dc))+';opacity:'+(sel?0.8:0.55)+'"></div>'+
            '<div>'+NAMES_S[pc]+'</div>';
   }
   [0,2,4,5,7,9,11].forEach(function(pc,wi){
     var k=document.createElement("div"), sel=pc===cur, dc=DOT_COLORS[pc%DOT_COLORS.length];
     k.style.cssText="position:absolute;bottom:0;left:"+(wi*36+1)+"px;width:33px;height:56px;border-radius:6px;cursor:pointer;box-sizing:border-box;"+
-      "border:1px solid "+(sel?dc:"#3a3a3a")+";background:"+(sel?dc:"#1a1a1a")+";color:"+(sel?"#000":"#8a8578")+";"+
-      "box-shadow:"+(sel?"0 0 14px "+hexA(dc,0.45):"none")+";font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 0 3px;font-family:monospace;";
+      "border:1px solid "+(sel?(wg?"#111110":dc):"#3a3a3a")+";background:"+(sel?(wg?"#111110":dc):"#1a1a1a")+";color:"+(sel?(wg?"#F5F2EB":"#000"):"#8a8578")+";"+
+      "box-shadow:"+(sel?(wg?"none":"0 0 14px "+hexA(dc,0.45)):"none")+";font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 0 3px;font-family:monospace;";
     k.innerHTML=keyInner(pc,false);
     k.onclick=function(){pick("rootRow",pc);};
     kb.appendChild(k);
@@ -783,8 +786,8 @@ function buildKeyboard(){
     var wi=afterWhite[pc], sel=pc===cur, dc=DOT_COLORS[pc%DOT_COLORS.length];
     var k=document.createElement("div");
     k.style.cssText="position:absolute;top:0;left:"+((wi+1)*36-11)+"px;width:22px;height:34px;border-radius:5px;cursor:pointer;box-sizing:border-box;z-index:2;"+
-      "border:1px solid "+(sel?dc:"#3a3a3a")+";background:"+(sel?dc:"#0a0a0a")+";color:"+(sel?"#000":"#8a8578")+";"+
-      "box-shadow:"+(sel?"0 0 12px "+hexA(dc,0.5):"none")+";font-size:7px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0 2px;font-family:monospace;";
+      "border:1px solid "+(sel?(wg?"#111110":dc):"#3a3a3a")+";background:"+(sel?(wg?"#111110":dc):"#0a0a0a")+";color:"+(sel?(wg?"#F5F2EB":"#000"):"#8a8578")+";"+
+      "box-shadow:"+(sel?(wg?"none":"0 0 12px "+hexA(dc,0.5)):"none")+";font-size:7px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0 2px;font-family:monospace;";
     k.innerHTML=keyInner(pc,true);
     k.onclick=function(){pick("rootRow",pc);};
     kb.appendChild(k);
@@ -925,6 +928,9 @@ draw();
       document.documentElement.setAttribute("data-theme", t);
       try{ localStorage.setItem("coattails-theme", t); }catch(e){}
       sync();
+      /* the keyboard paints its selected key from the theme at
+         build time, so rebuild the controls on a flip */
+      try{ if(typeof syncUI==="function") syncUI(); }catch(e){}
     });
   });
   sync();
