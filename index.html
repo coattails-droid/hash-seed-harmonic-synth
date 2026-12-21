@@ -148,7 +148,7 @@
   <span class="note" id="midiStatus">live note stream for a DAW — four voice channels plus bass, pitch bend carries the Pythagorean spelling + A=432 offset</span>
 </div>
 <div class="sec" style="color:#8b2bff">MOTION</div>
-<div class="readout">Ninety-nine dots ride a Fibonacci sphere — even height steps, golden-angle turns — which turns half a revolution per loop. Each dot is dealt a harmonic — 2, 3, 4, 6, 8 or 12 — and blinks at that multiple of the loop's frequency, its peaks locked to the loop's 24 beats, so the sphere's rhythm repeats exactly, loop after loop. Depth does the shading: the far side paints first, smaller and dimmer, and dots swell as they swing near. A struck dot flashes the grey core and black pinprick borrowed from Tidal Geometries and throws a train of three ripples; every other dot that sounded the same pitch earlier in the loop answers with a dimmer core. A thread spirals through the points, fading with depth.</div>
+<div class="readout">Ninety-nine dots ride a Fibonacci sphere — even height steps, golden-angle turns — which turns half a revolution per loop. Each dot is dealt a harmonic — 2, 3, 4, 6, 8 or 12 — and blinks at that multiple of the loop's frequency, its peaks locked to the loop's 24 beats, so the sphere's rhythm repeats exactly, loop after loop. Depth does the shading: the far side paints first, smaller and dimmer, and dots swell as they swing near. Every dot carries a near-black ink centre that slowly breathes in size on its own phase, borrowed from Sporadic Geometries, while the colour itself only keeps the harmonic blink. A struck dot's ink swells to a full core and throws a train of three ripples; every other dot that sounded the same pitch earlier in the loop answers with a dimmer core. A thread spirals through the points, fading with depth.</div>
 <div class="sec" style="color:#ff2bd6">BUILD</div>
 <div class="readout">Every token is a hash, and the hash deals the song. The root is always G and the tempo is always 35 BPM — 24 beats, about 41.1 seconds, two strikes on every beat — so what the hash chooses is the harmony, Lydian Lift or Verdi Major at an even 50% each, one of four melodic interval paths (Arpeggio, Stepwise Rise, Stepwise Fall or Wave), and three to eight notes in the pattern. The melody walks its path inside a frame the sphere steers itself: strikes vote the frame around the circle of fifths, and the chord can step only at the loop's midpoint, when at least three third-harmonic dots peak together there. The key and scale never climb and the frame resets every loop; a five- or seven-note pattern doesn't divide the 48 strikes evenly, so those melodies phase gently and come back into alignment after five or seven loops.<br><br>Each dot is dealt into one of two registers, 75% into the higher one. Tuning is Pythagorean and letter-exact — every pitch spelled, never rounded — at A4 = 432 Hz. Each strike layers pluck and throat with a 40 ms flam, shadowed by a second voice a fifth above; where a scale spells a sour fifth, the shadow snaps to a true Pythagorean fifth. A low bass anchors each half of the loop and carries a quiet 2× harmonic, so the root survives small speakers. Underneath, a third voice swells on the same root — sine, triangle and a 2× partial through a lowpass, rising and releasing with each half of the loop. Strikes are flat — no accents — and the sound runs through a mastering chain of glue compression, a −3.5 dB limiter and a soft clipper that caps the loudest possible moment at −1.07 dBFS. MIDI out gives each sounding voice its own channel, with the bass on a fifth, and bends every note to its exact Pythagorean pitch. Leave the tab, and the music stops.</div>
 <footer class="lkf">
@@ -657,6 +657,7 @@ function draw(ts){
   cx2d.fillStyle="#000"; cx2d.fillRect(0,0,W,H);
   var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   var el=playing?(ctx.currentTime-t0aud):(reduced?0:(performance.now()/1000%LOOP_SEC));
+  var inkClock=(reduced&&!playing)?0:performance.now(); /* initiation clock, v20-style: loop resets never touch it */
   updateNoteDisplay(el);
   /* The field lives on an invisible sphere (Fibonacci lattice),
      spinning about an axis halfway between its pole and the view
@@ -705,6 +706,28 @@ function draw(ts){
     cx2d.drawImage(glowSprite(d.color),x-gs/2,y-gs/2,gs,gs);
     cx2d.globalAlpha=dAlpha; cx2d.fillStyle=d.color;
     cx2d.beginPath(); cx2d.arc(x,y,rad*0.7,0,7); cx2d.fill();
+    /* INK CENTRES (approved by Calvin 2026-12-20) — Sporadic Radiolaria
+       v20 carried over exactly: near-black rgba(12,12,12) at 0.9,
+       half the coloured bead's radius, size twinkling by
+       (1 + 0.4*tw) where tw is the sharpened sine tw*|tw|. One
+       shared slow rate range, 0.0006 + h2*0.0009 rad/ms (a breath
+       every ~4-10s), phase and rate hashed from the dot's seat
+       (k+101, v20's beadTwinkle), clock continuous from page load
+       and never reset by the loop. No RNG stream is touched, so the
+       musical deal can't shift. Only this centre breathes; the
+       coloured bead keeps just its existing harmonic blink.
+       Translation for the sphere: v20's 0.9 is scaled by dAlpha so
+       far-side centres recede with their dots instead of punching
+       black holes through the near side, and the centre draws with
+       its own dot in depth order (as v20's crystal beads do) —
+       the thread is already under all the dots, so no line ever
+       crosses a centre. */
+    var th1=Math.sin((i+101)*12.9898)*43758.5453; th1=th1-Math.floor(th1);
+    var th2=Math.sin((i+101)*78.233)*12543.123; th2=th2-Math.floor(th2);
+    var ttw=Math.sin(inkClock*(0.0006+th2*0.0009)+th1*6.2831853); ttw=ttw*Math.abs(ttw);
+    cx2d.globalAlpha=0.9*dAlpha; cx2d.fillStyle="rgb(12,12,12)";
+    cx2d.beginPath(); cx2d.arc(x,y,rad*0.7*0.5*(1+0.4*ttw),0,7); cx2d.fill();
+    cx2d.globalAlpha=1;
     var since=el-d.flash;
     if(since>=0){
       /* ripple train: 3 rings per strike, staggered 0.22s, each
@@ -719,10 +742,16 @@ function draw(ts){
       }
       cx2d.globalAlpha=1;
     }
-    /* Tidal-style core: a struck dot gets a grey core (#75808f, 60%)
-       with a near-black pinprick (#0b0b0b, 38% of the core). While a
-       pitch is within its tick, every other dot that played that same
-       pitch this loop shows the core too, dimmer — its instances. */
+    /* Struck core, now ink too (Calvin 2026-12-20): the old Tidal grey
+       core + pinprick become one near-black ink core, rgb(12,12,12),
+       same as the permanent centre. A strike reads by size and
+       strength instead of colour — the resting centre tops out at
+       0.49*rad (70% of the bead) even at full twinkle flare, while
+       the struck core jumps to 0.6*rad (86% of the bead), near full
+       ink over the resting centre, and throws the existing three
+       ripples. While a pitch is within its tick, every other dot
+       that played that same pitch this loop shows the core too,
+       dimmer — its instances. */
     var coreA=0;
     if(since>=0&&since<0.9)coreA=1-(since/0.9)*0.3;
     else{
@@ -731,10 +760,8 @@ function draw(ts){
       }
     }
     if(coreA>0){
-      cx2d.globalAlpha=coreA*dAlpha; cx2d.fillStyle="#75808f";
+      cx2d.globalAlpha=coreA*0.95*dAlpha; cx2d.fillStyle="rgb(12,12,12)";
       cx2d.beginPath(); cx2d.arc(x,y,rad*0.6,0,7); cx2d.fill();
-      cx2d.fillStyle="#0b0b0b";
-      cx2d.beginPath(); cx2d.arc(x,y,rad*0.6*0.38,0,7); cx2d.fill();
       cx2d.globalAlpha=1;
     }
   }
