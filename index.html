@@ -29,7 +29,7 @@
 <style>
   body { background:#000; color:#e8e4d8; font-family:monospace; margin:0;
          display:flex; flex-direction:column; align-items:center; min-height:100vh; }
-  h1 { font-size:24px; letter-spacing:4px; margin:22px 0 4px; font-weight:normal;
+  h1 { font-size:24px; letter-spacing:4px; margin:22px 12px 4px; text-align:center; font-weight:normal;
        background:linear-gradient(90deg,#b6ff00,#00ff66,#00f0ff,#2e6bff,#8b2bff,#ff2bd6);
        -webkit-background-clip:text; background-clip:text; color:transparent; }
   .credit { font-size:14px; color:#b8b2a4; text-align:center; margin:0 0 6px; letter-spacing:0.4px;}
@@ -48,8 +48,9 @@
   .sec { font-size:12.5px; letter-spacing:2px; color:#00f0ff; margin:16px 0 6px; }
   .row { display:flex; gap:8px; margin:6px 0; align-items:center; flex-wrap:wrap; justify-content:center; max-width:760px;}
   button { background:#1a1a1a; color:#e8e4d8; border:1px solid #3a3a3a; border-radius:6px;
-           font-family:monospace; font-size:13px; padding:8px 13px; cursor:pointer; letter-spacing:1px;}
+           font-family:monospace; font-size:13px; padding:8px 13px; min-height:40px; cursor:pointer; letter-spacing:1px;}
   button:hover { background:#2a2a2a; }
+  button:focus-visible, select:focus-visible, a:focus-visible { outline:2px solid #00f0ff; outline-offset:2px; }
   button.on { border-color:#00f0ff; color:#00f0ff; background:#04222a; }
   button:disabled { opacity:0.32; cursor:default; }
   button.big { font-size:19px; padding:15px 38px; border-radius:8px; border-color:#00f0ff; color:#00f0ff;}
@@ -59,7 +60,7 @@
   .readout b { color:#e8e4d8; font-weight:normal;}
   .chord { color:#ff2bd6; }
   .trait { color:#00f0ff; }
-  .note { font-size:11.5px; color:#5a554a; }
+  .note { font-size:11.5px; color:#9a937f; }
   input[type=range] { accent-color:#00f0ff; width:130px;}
   .rlabel { font-size:12.5px; color:#8a8578; margin-top:9px; letter-spacing:1px;}
   .vbtn { display:inline-flex; flex-direction:column; align-items:center; gap:4px; }
@@ -130,10 +131,7 @@
   <button id="newBtn" class="big">🎲 NEW TOKEN</button>
 </div>
 <div class="readout" id="readout"></div>
-<div id="vizWrap"><canvas id="cv" width="480" height="480"></canvas><div id="noteDisplay"></div></div>
-
-<div class="sec" style="color:#b6ff00">PITCH</div>
-<div class="row" id="rootRow"></div>
+<div id="vizWrap"><canvas id="cv" width="480" height="480" role="img" aria-label="Ninety-nine colored dots on a slowly turning sphere, blinking in harmonic rhythm"></canvas><div id="noteDisplay" aria-hidden="true"></div></div>
 
 <div class="sec" style="color:#00ff66">HARMONY</div>
 <div class="row" id="harmRow"></div>
@@ -142,20 +140,17 @@
 <div class="row" id="pathRow"></div>
 <div class="rlabel">NOTES IN THE PATTERN</div>
 <div class="row" id="statesRow"></div>
-<canvas id="seqCv" width="360" height="80" style="margin-top:8px"></canvas>
-
-<div class="sec" style="color:#2e6bff">LOOP</div>
-<div class="row" id="loopRow"></div>
+<canvas id="seqCv" width="360" height="80" style="margin-top:8px" role="img" aria-label="Drawing of the dealt melody pattern"></canvas>
 
 <div class="row" style="margin-top:18px">
   <button id="midiBtn">🎹 ENABLE MIDI OUT</button>
-  <select id="midiSel" style="display:none"></select>
-  <span class="note" id="midiStatus">live note stream for a DAW — pitch bend carries the Pythagorean spelling + A=432 offset</span>
+  <select id="midiSel" style="display:none" aria-label="MIDI output"></select>
+  <span class="note" id="midiStatus">live note stream for a DAW — four voice channels plus bass, pitch bend carries the Pythagorean spelling + A=432 offset</span>
 </div>
 <div class="sec" style="color:#8b2bff">MOTION</div>
 <div class="readout">Ninety-nine dots ride a Fibonacci sphere — even height steps, golden-angle turns — which turns half a revolution per loop. Each dot is dealt a harmonic — 2, 3, 4, 6, 8 or 12 — and blinks at that multiple of the loop's frequency, its peaks locked to the loop's 24 beats, so the sphere's rhythm repeats exactly, loop after loop. Depth does the shading: the far side paints first, smaller and dimmer, and dots swell as they swing near. A struck dot flashes the grey core and black pinprick borrowed from Tidal Geometries and throws a train of three ripples; every other dot that sounded the same pitch earlier in the loop answers with a dimmer core. A thread spirals through the points, fading with depth.</div>
 <div class="sec" style="color:#ff2bd6">BUILD</div>
-<div class="readout">Every token is a hash, and the hash deals the song: a root key, one of four harmonies — Sunline, Lydian Lift, Hirajoshi Dusk and Verdi Major, an even 25% each — one of six melodic interval paths, three to eight notes in the pattern, and a tempo of 54, 40 or 32 BPM, one strike per beat, 24 beats to a loop. The melody walks its path inside a frame the sphere steers itself: strikes vote the frame around the circle of fifths, and the chord can step only at the loop's midpoint, when the ring of third-harmonic dots peaks together. The token never changes key and the walk resets every loop — a token's song is consistent forever.<br><br>The octave is a C3–C4 blend, each dot dealt 75% into the high register. Tuning is Pythagorean and letter-exact — every pitch spelled, never rounded — at A4 = 432 Hz. Each strike layers pluck and throat with a 40 ms flam, shadowed by a second voice a fifth above; where a scale spells a sour fifth, the shadow snaps to a true Pythagorean fifth. A low bass anchors each half of the loop and carries a quiet 2× harmonic, so the root survives small speakers. Underneath, a third voice swells on the same root — sine, triangle and a 2× partial through a lowpass, rising and releasing with each half of the loop. Strikes are flat — no accents — and the sound runs through a mastering chain of glue compression, a −3.5 dB limiter and a soft clipper that caps the loudest possible moment at −1.07 dBFS. MIDI out streams melody, fifth and bass on three channels, each note bent to its exact Pythagorean pitch. Leave the tab, and the music stops.</div>
+<div class="readout">Every token is a hash, and the hash deals the song. The root is always G and the tempo is always 35 BPM — 24 beats, about 41.1 seconds, two strikes on every beat — so what the hash chooses is the harmony, Lydian Lift or Verdi Major at an even 50% each, one of four melodic interval paths (Arpeggio, Stepwise Rise, Stepwise Fall or Wave), and three to eight notes in the pattern. The melody walks its path inside a frame the sphere steers itself: strikes vote the frame around the circle of fifths, and the chord can step only at the loop's midpoint, when at least three third-harmonic dots peak together there. The key and scale never climb and the frame resets every loop; a five- or seven-note pattern doesn't divide the 48 strikes evenly, so those melodies phase gently and come back into alignment after five or seven loops.<br><br>Each dot is dealt into one of two registers, 75% into the higher one. Tuning is Pythagorean and letter-exact — every pitch spelled, never rounded — at A4 = 432 Hz. Each strike layers pluck and throat with a 40 ms flam, shadowed by a second voice a fifth above; where a scale spells a sour fifth, the shadow snaps to a true Pythagorean fifth. A low bass anchors each half of the loop and carries a quiet 2× harmonic, so the root survives small speakers. Underneath, a third voice swells on the same root — sine, triangle and a 2× partial through a lowpass, rising and releasing with each half of the loop. Strikes are flat — no accents — and the sound runs through a mastering chain of glue compression, a −3.5 dB limiter and a soft clipper that caps the loudest possible moment at −1.07 dBFS. MIDI out gives each sounding voice its own channel, with the bass on a fifth, and bends every note to its exact Pythagorean pitch. Leave the tab, and the music stops.</div>
 <footer class="lkf">
   <div class="socials">
     <a href="https://www.facebook.com/calvinfought/" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.49h-2.8V24C19.62 23.1 24 18.1 24 12.07z"/></svg></a>
@@ -176,46 +171,40 @@
    the loop frequency (h in {2,3,4,6,8,12}, dealt freely per
    dot), peaks phase-locked to the 24-tick grid; the top-2
    strikes per tick play the hash-dealt pattern melody.
-   Locked for the series: voice Both (pluck + throat layered,
-   40ms flam on every strike), second voice a fifth above,
-   third voice a warm bass swell on the chord root under each
-   half of the loop, Pythagorean tuning at A=432Hz, the octave
-   a C3-C4 blend dealt per dot (75% high), loops consistent —
-   the token holds its dealt
-   key and harmonic scale, strikes walk the melody frame by
-   fifths and reset each loop, the chord steps at the midpoint
-   when the fifth ring aligns. Loop tempos are 54 / 40 / 32
-   BPM at one tick per beat (26.7 / 36 / 45s), root dealt (12).
+   Locked 2026-12-20: root G only, 35 BPM only (24 beats,
+   41.142857s), Lydian Lift / Verdi Major at 50/50, and four
+   patterns (Arpeggio, Stepwise Rise/Fall, Wave). Voice Both
+   (pluck + throat, 40ms flam), fifth above, warm bass swell,
+   Pythagorean A=432Hz, two registers dealt 75% high. The key
+   never climbs and the frame resets each loop; 5/7-note
+   patterns phase across loops because 48 strikes do not divide
+   evenly, realigning after 5/7 loops.
    ============================================================ */
 
 function xmur3(str){var h=1779033703^str.length;for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;};}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function cyrb53(str,seed){var h1=0xdeadbeef^(seed||0),h2=0x41c6ce57^(seed||0);for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
-function randHash(){var s="",c="0123456789abcdef";for(var i=0;i<64;i++)s+=c[Math.floor(Math.random()*16)];return s;}
+function randHash(){var a=new Uint8Array(32);(window.crypto||{}).getRandomValues?crypto.getRandomValues(a):a.forEach(function(_,i){a[i]=Math.floor(Math.random()*256);});return Array.from(a,function(b){return b.toString(16).padStart(2,"0");}).join("");}
 
 /* ---------- tables ---------- */
 var PRESETS=[
- {n:"Sunline",       w:25, iv:[0,2,4,7,9],          names:"D E F# A B",       vamp:[0,9], vampN:"I–vi",  flat:false},
- {n:"Lydian lift",   w:25, iv:[0,2,4,6,7,9,11],     names:"D E F# G# A B C#", vamp:[0,2], vampN:"I–II",  flat:false},
- {n:"Hirajoshi dusk",w:25, iv:[0,2,3,7,8],          names:"D E F A Bb",       vamp:[0,8], vampN:"i–bVI", flat:true},
- {n:"Verdi Major",   w:25, iv:[0,2,4,5,7,9,11],     names:"D E F# G A B C#",  vamp:[0,7], vampN:"I–V",   flat:false}
+ {n:"Lydian Lift",   w:50, iv:[0,2,4,6,7,9,11],     names:"D E F# G# A B C#", vamp:[0,2], vampN:"I–II",  flat:false},
+ {n:"Verdi Major",   w:50, iv:[0,2,4,5,7,9,11],     names:"D E F# G A B C#",  vamp:[0,7], vampN:"I–V",   flat:false}
 ];
-var TUNINGS=["12-TET","5-Limit Just","Pythagorean","¼-Comma Meantone"];
 var PATHS=[
  {n:"Arpeggio",       gen:function(N){var s=[];for(var i=0;i<N;i++)s.push(2*i);return s;}},
  {n:"Stepwise Rise",  gen:function(N){var s=[];for(var i=0;i<N;i++)s.push(i);return s;}},
  {n:"Stepwise Fall",  gen:function(N){var s=[];for(var i=0;i<N;i++)s.push(N-1-i);return s;}},
- {n:"Pedal Tone",     gen:function(N){var s=[];for(var i=0;i<N;i++)s.push(i%2===0?0:(i+1)/2);return s;}},
- {n:"Wave",           gen:function(N){var s=[];for(var i=0;i<N;i++)s.push(Math.round(2+2*Math.sin(2*Math.PI*i/N)));return s;}},
- {n:"Zigzag",         gen:function(N){var s=[];for(var i=0;i<N;i++)s.push(i%2===0?i/2:3+(i-1)/2);return s;}}
+ {n:"Wave",           gen:function(N){var s=[];for(var i=0;i<N;i++)s.push(Math.round(2+2*Math.sin(2*Math.PI*i/N)));return s;}}
 ];
-var LOOPS=[54,40,32];  /* loop trait = tempo in BPM, one tick per beat, 24 ticks per loop: 26.67s / 36s / 45s */
+var ROOT_PC=7; /* G, locked 2026-12-20 */
+var BPM=35; /* sole tempo, locked 2026-12-20: 24 beats = 41.142857s */
 var NAMES_S=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 var NAMES_F=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
-var RING_N=[12,33,33,21], RING_R=[0.17,0.40,0.60,0.82];
+var RING_N=[12,33,33,21];
 /* Tidal Geometries' six neon dot colors — the accent field, fixed across that series */
 var DOT_COLORS=["#b6ff00","#00ff66","#00f0ff","#2e6bff","#8b2bff","#ff2bd6"];
-var PRESET_COLORS=["#b6ff00","#00ff66","#00f0ff","#8b2bff"];
+var PRESET_COLORS=["#00ff66","#8b2bff"];
 function hexA(hx,a){var n=parseInt(hx.slice(1),16);return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")";}
 
 /* ---------- tuning: root-relative, degrees spelled per root ----------
@@ -246,10 +235,9 @@ function degCents(letOff,semiFromRoot){
 }
 
 /* ---------- state ---------- */
-var hash=randHash();
+var hash=(function(){var m=/[#&]token=([0-9a-fA-F]{64})/.exec(location.hash);return m?m[1].toLowerCase():randHash();})();
 var noteInst={}, keyHit={};   /* pitch instances per loop, for visualizer cores */
-var S={harmony:0,root:0,path:0,states:5,
-       loop:0};
+var S={harmony:0,path:0,states:5};
 var MAN={};
 function eff(k){return MAN[k]!==undefined?MAN[k]:S[k];}
 function dealAll(h){
@@ -257,22 +245,20 @@ function dealAll(h){
   var x=(parseInt(h.slice(0,2),16)/256)*100,acc=0,hi=0;
   for(var i=0;i<PRESETS.length;i++){acc+=PRESETS[i].w;if(x<acc){hi=i;break;}}
   S.harmony=hi;
-  S.root=D("root",12);
-  S.path=D("path",6);
+  S.path=D("path",4);
   S.states=3+D("states",6);
-  S.loop=D("loop",3);
 }
 
 /* ---------- derived state ---------- */
 var preset=PRESETS[0], scaleLen=5, dots=[];
-var STEP=1440/54/24, LOOP_SEC=1440/54, seq=[], pathPtr=0;
+var STEP=60/BPM, LOOP_SEC=STEP*24, seq=[], pathPtr=0;
 /* circle-of-fifths layers: strikes walk the melody frame by
    fifths (reset each loop, so loops stay consistent), and h=3
    fifth-ring strikes move the chord. The key is the dealt root:
    no travel, no drift. */
 var walkF=0, chordHalf=0, playRoot=0, FIFTH_DEG=4;
 function fifthStepDeg(){ var iv=ladderIv(),best=1,bd=1e9; for(var d=1;d<=12;d++){ var dd=Math.abs(degToSemi(d,iv)-7); if(dd<bd){bd=dd;best=d;} } return best; }
-function baseMidi(){return 24+playRoot;}   /* series anchor: the C3 register — each dot's octave is dealt across C3-C4 in buildDots, locked for the series */
+function baseMidi(){return 24+ROOT_PC;}   /* G anchor (MIDI 31); each dot is dealt across two registers in buildDots, 75% high */
 function curScaleLen(){return preset.iv.length;}
 function ladderIv(){ return preset.iv; }
 function buildSeq(){
@@ -283,10 +269,9 @@ function buildSeq(){
 function applyState(){
   preset=PRESETS[eff("harmony")];
   scaleLen=curScaleLen();
-  LOOP_SEC=1440/LOOPS[eff("loop")]; STEP=LOOP_SEC/24;
   seq=buildSeq(); pathPtr=0;
   FIFTH_DEG=fifthStepDeg();
-  if(!playing)playRoot=eff("root");
+  playRoot=ROOT_PC;
 }
 var HARMS=[2,3,4,6,8,12];
 var GA=Math.PI*(3-Math.sqrt(5));   /* golden angle: phyllotaxis spiral */
@@ -300,7 +285,7 @@ function buildDots(){
     /* Fibonacci sphere: the phyllotaxis spiral wrapped on a ball —
        even height steps, golden-angle turns */
     var sy=1-2*(idx+0.5)/99, sr=Math.sqrt(Math.max(0,1-sy*sy)), st=idx*GA;
-    /* the series octave is the C3-C4 blend: each dot's register is
+    /* each dot's register is
        dealt 75% into the high register — Calvin's pick from the
        A/B/C audition 2026-11-12 (C), superseding the same-day
        balanced 50/50 deal; he found 50/50 moody overall */
@@ -344,19 +329,18 @@ function noteNameFromMf(mf){ var m=Math.round(mf); return nameFor(m,preset.flat)
    are logged with their audio time and the draw loop only shows
    a note when its moment actually arrives */
 var strikeLog=[], ndSig="";
-function vampRootName(half,rp){return nameFor((rp===undefined?eff("root"):rp)+preset.vamp[half],preset.flat);}
+function vampRootName(half,rp){return nameFor((rp===undefined?ROOT_PC:rp)+preset.vamp[half],preset.flat);}
 
 /* ---------- synth ---------- */
 var ctx=null, master, dryBus, fxSend, t0aud=0, tickN=0, timer=0, playing=false;
 function mtof(mf){return 432*Math.pow(2,(mf-69)/12);}
 
 /* ---------- MIDI out (Web MIDI) ----------
-   Notes stream live: ch 1 main voice, ch 2 fifth-above, ch 3 bass.
+   Notes stream live: each of the four simultaneous voices gets its own channel 1-4 (pitch bend is per-channel), bass on 5.
    Pitch bend per note carries the spelled cents offset plus the
    A=432 concert offset (-31.77c vs A=440), inside the standard
-   +/-200c bend range. Flam exports as a 45ms grace note; note-off
-   gate is one tick (bass 3s). */
-var midiAccess=null, midiOut=null;
+   +/-200c bend range. Flam exports as a 35ms grace note ending before the main note; gate is 95% of a tick (bass 3s). */
+var midiAccess=null, midiOut=null, midiCh=0;
 function midiStatus(txt){ var el=document.getElementById("midiStatus"); if(el)el.textContent=txt; }
 function midiWhen(t){ return performance.now()+(t-ctx.currentTime)*1000; }
 function midiNote(mf,vel,t,gate,ch){
@@ -371,7 +355,7 @@ function midiNote(mf,vel,t,gate,ch){
     midiOut.send([0x80|ch, note, 0], w+gate*1000);
   }catch(e){}
 }
-function setMIDIOut(o){ midiOut=o; if(o)midiStatus("MIDI out: sending to "+(o.name||o.id)+" — ch 1 main · ch 2 fifth · ch 3 bass"); }
+function setMIDIOut(o){ midiOut=o; if(o)midiStatus("MIDI out: sending to "+(o.name||o.id)+" — ch 1–4 voices (own bend each) · ch 5 bass"); }
 function refreshMIDIList(){
   var sel=document.getElementById("midiSel"); if(!sel||!midiAccess)return;
   sel.innerHTML="";
@@ -379,7 +363,7 @@ function refreshMIDIList(){
   if(!outs.length){ sel.style.display="none"; midiOut=null; midiStatus("MIDI out: no outputs found (connect an interface or virtual port, e.g. IAC / loopMIDI)"); return; }
   outs.forEach(function(o){ var op=document.createElement("option"); op.value=o.id; op.textContent=o.name||o.id; sel.appendChild(op); });
   sel.style.display="";
-  setMIDIOut(outs[0]);
+  var keep=midiOut&&outs.find(function(o){return o.id===midiOut.id;}); setMIDIOut(keep||outs[0]); sel.value=midiOut.id;
   sel.onchange=function(){ midiAccess.outputs.forEach(function(o){ if(o.id===sel.value)setMIDIOut(o); }); };
 }
 function setupMIDI(){
@@ -390,8 +374,12 @@ function setupMIDI(){
   }, function(){ midiStatus("MIDI out: access denied"); });
 }
 document.getElementById("midiBtn").onclick=setupMIDI;
+var impulse=null;
 function initAudio(){
-  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  buildGraph();
+}
+function buildGraph(){
   /* mastering chain: master -> 24Hz cleanup -> glue comp -> limiter
      -> soft clipper -> ceiling trim. A compressor limiter alone
      leaks transients inside its attack window (dense flam
@@ -414,11 +402,18 @@ function initAudio(){
   master.connect(hp); hp.connect(cp); cp.connect(lim); lim.connect(clip); clip.connect(ceil); ceil.connect(ctx.destination);
   dryBus=ctx.createGain(); dryBus.gain.value=0.85; dryBus.connect(master);
   fxSend=ctx.createGain(); fxSend.gain.value=1.0; fxSend.connect(master);
-  var n=ctx.sampleRate,len=Math.floor(n*1.8),imp=ctx.createBuffer(1,len,n),d=imp.getChannelData(0);
-  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
-  var cv=ctx.createConvolver(); cv.buffer=imp;
+  if(!impulse){var n=ctx.sampleRate,len=Math.floor(n*1.8);impulse=ctx.createBuffer(1,len,n);var d=impulse.getChannelData(0),rr=mulberry32(xmur3("hash-seed-reverb")());for(var i=0;i<len;i++)d[i]=(rr()*2-1)*Math.pow(1-i/len,2.2);}
+  var cv=ctx.createConvolver(); cv.buffer=impulse;
   var vw=ctx.createGain(); vw.gain.value=0.32;
   fxSend.connect(cv); cv.connect(vw); vw.connect(master);
+}
+function teardownGraph(){
+  /* Stop must silence already-scheduled notes and reverb tails, not
+     merely cancel the scheduler. Disconnecting the session master
+     drops the whole graph; the next Play builds a fresh one. */
+  [master,dryBus,fxSend].forEach(function(n){if(n)try{n.disconnect();}catch(e){}});
+  master=dryBus=fxSend=null;
+  if(midiOut){for(var ch=0;ch<5;ch++)try{midiOut.send([0xB0|ch,123,0]);}catch(e){}}
 }
 function pluck(mf,vel,t){  /* production voice, midiFloat in */
   var f=mtof(mf);
@@ -506,7 +501,7 @@ function bassNote(half,t){  /* soft root at chord change */
   var vr=preset.vamp[half], bc=degCents(preset.letOff[preset.iv.indexOf(vr)],vr);
   var bmf=baseMidi()+vr+bc/100;
   var f=mtof(bmf);
-  midiNote(bmf,0.55,t,3.0,2);
+  midiNote(bmf,0.55,t,3.0,4);
   var o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
   var g=ctx.createGain();
   g.gain.setValueAtTime(0.0001,t);
@@ -539,21 +534,20 @@ function doStrike(dotIdx,vel,t,half,degOv){
   deg+=walkF;   /* the circle walk: strikes keep stepping this frame */
   var nf=noteFreq(deg,d.oct,half);
   voiceStrike(nf,vel,t);
-  midiNote(nf.mf,vel,t-0.04,0.045,0); midiNote(nf.mf,vel,t,STEP,0);
+  var ch1=midiCh++%4; midiNote(nf.mf,vel,t-0.04,0.035,ch1); midiNote(nf.mf,vel,t,STEP*0.95,ch1);
   var nf2=noteFreq(deg+4,d.oct,half);  /* second voice: a fifth above, locked */
   /* snap the sour fifths: in the seven-note harmonies the +4
      spelling sometimes lands a diminished (588c) or augmented
      (816c) fifth — the strikes that read as off key. On those,
      and only those, the companion sounds the true Pythagorean
      fifth (701.955c) above the first voice; no scale tone spells
-     it there, so the pitch is taken exactly. Pentatonic and
-     Slendro companions are sixths/sevenths by design — untouched. */
+     it there, so the pitch is taken exactly. Both remaining harmonies are seven-note. */
   if(curScaleLen()===7){
     var dInt=((nf2.mf-nf.mf)%12+12)%12;
     if(Math.abs(dInt-7.01955)>0.25){ var mf5=nf.mf+7.01955; nf2={f:mtof(mf5),mf:mf5}; }
   }
   voiceStrike(nf2,vel*0.6,t);
-  midiNote(nf2.mf,vel*0.6,t-0.04,0.045,1); midiNote(nf2.mf,vel*0.6,t,STEP,1);
+  var ch2=midiCh++%4; midiNote(nf2.mf,vel*0.6,t-0.04,0.035,ch2); midiNote(nf2.mf,vel*0.6,t,STEP*0.95,ch2);
   strikeLog.push({at:t-t0aud, color:d.color, main:noteNameFromMf(nf.mf), fifth:noteNameFromMf(nf2.mf)});
   if(strikeLog.length>64)strikeLog.splice(0,strikeLog.length-64);
   /* record pitch instances for the visualizer cores: pitch key ->
@@ -567,12 +561,13 @@ function doStrike(dotIdx,vel,t,half,degOv){
   d.flash=t-t0aud;
 }
 function scheduleTick(t,li){
+  midiCh=0;
   var lp=Math.floor((t-t0aud)/LOOP_SEC);
   /* form: loops are consistent — the token holds its dealt key and
      harmonic scale for every loop. (A traveling root that stepped
      +1 fifth per loop, comma accruing, was tried and removed
      2026-11-11 at Calvin's direction: consistent, not climbing.) */
-  playRoot=eff("root");
+  playRoot=ROOT_PC;
   var el=t-t0aud, cand=[];
   for(var i=0;i<dots.length;i++){
     var d=dots[i];
@@ -660,7 +655,8 @@ function draw(ts){
   lastDraw=ts||0;
   var W=cv.width,H=cv.height,CX=W/2,CY=H/2,R=Math.min(W,H)/2;
   cx2d.fillStyle="#000"; cx2d.fillRect(0,0,W,H);
-  var el=playing?(ctx.currentTime-t0aud):(performance.now()/1000%LOOP_SEC);
+  var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var el=playing?(ctx.currentTime-t0aud):(reduced?0:(performance.now()/1000%LOOP_SEC));
   updateNoteDisplay(el);
   /* The field lives on an invisible sphere (Fibonacci lattice),
      spinning about an axis halfway between its pole and the view
@@ -669,7 +665,7 @@ function draw(ts){
      the sphere returns to its starting orientation every second
      loop. Project each dot, thread the spiral by depth, paint far side
      first. */
-  var spin=-(playing?(ctx.currentTime-t0aud):performance.now()/1000)*(Math.PI/LOOP_SEC);  /* half a revolution per loop */
+  var spin=-(playing?(ctx.currentTime-t0aud):(reduced?0:performance.now()/1000))*(Math.PI/LOOP_SEC);  /* half a revolution per loop */
   var cf=Math.cos(spin), sf=Math.sin(spin), ct=Math.cos(0.42), stt=Math.sin(0.42);
   /* sphere packs at 0.55 of frame, then the view zooms x1.6 so the
      ball fills the frame again (0.88) — dots grow with the zoom,
@@ -751,49 +747,12 @@ function mkRow(id,items,cur,fmt,dis){
     var b=document.createElement("button");
     b.innerHTML=fmt?fmt(it,i):it;
     if(dis&&dis(i))b.disabled=true;
-    if(i===cur)b.classList.add("on");
+    if(i===cur)b.classList.add("on"); b.setAttribute("aria-pressed",i===cur?"true":"false");
     b.onclick=function(){pick(id,i);};
     el.appendChild(b);
   });
 }
 /* ---- visual builders: the graphic IS the explanation ---- */
-function buildKeyboard(){
-  /* abstract keyboard: piano geometry kept, rendered in the page theme —
-     dark keys, grey labels, a field dot per key, spectrum glow on selection */
-  var el=document.getElementById("rootRow"); el.innerHTML="";
-  var kb=document.createElement("div");
-  kb.style.cssText="position:relative;width:252px;height:58px;";
-  var cur=eff("root");
-  /* Light (warmgray) renders the keyboard monochrome, matching the
-     other selected controls: black key, off-white label/dot */
-  var wg=document.documentElement.getAttribute("data-theme")==="warmgray";
-  function keyInner(pc,small){
-    var dc=DOT_COLORS[pc%DOT_COLORS.length], sel=pc===cur;
-    return '<div style="width:'+(small?4:6)+'px;height:'+(small?4:6)+'px;border-radius:50%;background:'+(sel?(wg?"#F5F2EB":"#000"):(wg?"#8a8578":dc))+';opacity:'+(sel?0.8:0.55)+'"></div>'+
-           '<div>'+NAMES_S[pc]+'</div>';
-  }
-  [0,2,4,5,7,9,11].forEach(function(pc,wi){
-    var k=document.createElement("div"), sel=pc===cur, dc=DOT_COLORS[pc%DOT_COLORS.length];
-    k.style.cssText="position:absolute;bottom:0;left:"+(wi*36+1)+"px;width:33px;height:56px;border-radius:6px;cursor:pointer;box-sizing:border-box;"+
-      "border:1px solid "+(sel?(wg?"#111110":dc):"#3a3a3a")+";background:"+(sel?(wg?"#111110":dc):"#1a1a1a")+";color:"+(sel?(wg?"#F5F2EB":"#000"):"#8a8578")+";"+
-      "box-shadow:"+(sel?(wg?"none":"0 0 14px "+hexA(dc,0.45)):"none")+";font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 0 3px;font-family:monospace;";
-    k.innerHTML=keyInner(pc,false);
-    k.onclick=function(){pick("rootRow",pc);};
-    kb.appendChild(k);
-  });
-  var afterWhite={1:0,3:1,6:3,8:4,10:5};
-  [1,3,6,8,10].forEach(function(pc){
-    var wi=afterWhite[pc], sel=pc===cur, dc=DOT_COLORS[pc%DOT_COLORS.length];
-    var k=document.createElement("div");
-    k.style.cssText="position:absolute;top:0;left:"+((wi+1)*36-11)+"px;width:22px;height:34px;border-radius:5px;cursor:pointer;box-sizing:border-box;z-index:2;"+
-      "border:1px solid "+(sel?(wg?"#111110":dc):"#3a3a3a")+";background:"+(sel?(wg?"#111110":dc):"#0a0a0a")+";color:"+(sel?(wg?"#F5F2EB":"#000"):"#8a8578")+";"+
-      "box-shadow:"+(sel?(wg?"none":"0 0 12px "+hexA(dc,0.5)):"none")+";font-size:7px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0 2px;font-family:monospace;";
-    k.innerHTML=keyInner(pc,true);
-    k.onclick=function(){pick("rootRow",pc);};
-    kb.appendChild(k);
-  });
-  el.appendChild(kb);
-}
 function clockSVG(p,i){
   var col=PRESET_COLORS[i];
   var tones=p.iv.map(function(s){return s/12;});
@@ -811,40 +770,35 @@ function buildHarmRow(){
   PRESETS.forEach(function(p,i){
     var b=document.createElement("button");
     b.classList.add("vbtn");
-    if(i===eff("harmony"))b.classList.add("on");
+    if(i===eff("harmony"))b.classList.add("on"); b.setAttribute("aria-pressed",i===eff("harmony")?"true":"false");
     b.innerHTML='<div>'+p.n+' <span class="wt">'+p.w+'</span></div>'+clockSVG(p,i)+
       '<div class="track"><div class="fill" style="width:'+p.w+'%;background:'+PRESET_COLORS[i]+'"></div></div>';
     b.onclick=function(){pick("harmRow",i);};
     el.appendChild(b);
   });
 }
-function buildLoopRow(){
-  var el=document.getElementById("loopRow"); el.innerHTML="";
-  LOOPS.forEach(function(bpm,i){
-    var b=document.createElement("button");
-    b.classList.add("vbtn");
-    if(i===eff("loop"))b.classList.add("on");
-    var wpx=Math.round(bpm/54*76);
-    b.innerHTML='<div>'+bpm+' BPM</div><div class="track" style="width:76px"><div class="fill" style="width:'+wpx+'px;background:'+DOT_COLORS[i%DOT_COLORS.length]+'"></div></div>';
-    b.onclick=function(){pick("loopRow",i);};
-    el.appendChild(b);
-  });
-}
-var KEYMAP={rootRow:"root",harmRow:"harmony",
-  pathRow:"path",statesRow:"states",loopRow:"loop"};
+var KEYMAP={harmRow:"harmony",pathRow:"path",statesRow:"states"};
 var VALMAP={states:[3,4,5,6,7,8]};
 function pick(id,i){
   var k=KEYMAP[id];
   MAN[k]=VALMAP[k]?VALMAP[k][i]:i;
-  if(k==="harmony")buildDots();
   applyState(); syncUI(); refreshReadout();
+  if(playing)restartPlayback();
+}
+function restartPlayback(){
+  /* Any musical change starts a clean loop. Reusing the old clock
+     after a state change could skip ticks or leave silence. */
+  if(timer){clearTimeout(timer);timer=0;}
+  teardownGraph(); buildGraph();
+  strikeLog=[]; ndSig=""; noteInst={}; keyHit={};
+  dots.forEach(function(d){d.flash=-1e9;});
+  t0aud=ctx.currentTime+0.08; tickN=0; pathPtr=0; walkF=0; chordHalf=0;
+  timer=setTimeout(pump,20);
 }
 function syncUI(){
-  buildKeyboard();
   buildHarmRow();
   mkRow("pathRow",PATHS.map(function(p){return p.n;}),eff("path"));
   mkRow("statesRow",[3,4,5,6,7,8],eff("states")-3);
-  buildLoopRow();
 }
 function drawSeq(){
   var c=document.getElementById("seqCv"); if(!c||!seq.length)return;
@@ -875,28 +829,33 @@ function refreshReadout(){
   var mel=PATHS[eff("path")].n+" · "+eff("states")+" notes <span class='note'>["+seq.join(" ")+"]</span>";
   document.getElementById("readout").innerHTML=
     'token <b>'+hash.slice(0,12)+'…</b> '+(manual?'<span class="note">(manual override)</span>':'<span class="note">(hash-dealt)</span>')+'<br>'+
-    'root <b class="trait">'+nameFor(eff("root"),preset.flat)+'</b> · C3–C4<br>'+
-    'harmony <b class="trait">'+preset.n+'</b> <span class="wt">'+preset.w+'%</span> · scale <b>'+pat+'</b> <span class="note">(at D: '+preset.names+')</span><br>'+
+    'root <b class="trait">G</b> · two registers, 75% high<br>'+
+    'harmony <b class="trait">'+preset.n+'</b> <span class="wt">'+preset.w+'%</span> · scale <b>'+pat+'</b><br>'+
     'vamp <b class="chord">'+vampRootName(0)+' → '+vampRootName(1)+'</b> <span class="note">('+preset.vampN+')</span><br>'+
     'melody <b class="trait">'+mel+'</b><br>'+
-    'loop <b class="trait">'+LOOPS[eff("loop")]+' BPM</b><br>'+
+    'loop <b class="trait">35 BPM</b> <span class="note">(24 beats · 41.1s)</span><br>'+
     '<span id="now"></span>';
   drawSeq();
 }
 var playBtn=document.getElementById("playBtn");
-playBtn.onclick=function(){
-  if(!ctx)initAudio();
-  if(ctx.state==="suspended")ctx.resume();
-  playing=!playing;
+playBtn.onclick=async function(){
   if(playing){
-    applyState();
-    strikeLog=[]; ndSig="";
-    t0aud=ctx.currentTime+0.1; tickN=0; pathPtr=0;
-    walkF=0; chordHalf=0;
-    playBtn.textContent="⏸ STOP"; playBtn.classList.add("playing");
-    timer=setTimeout(pump,50);
-  }else{ playBtn.textContent="▶ PLAY"; playBtn.classList.remove("playing");
-    if(timer){clearTimeout(timer);timer=0;} }
+    playing=false;
+    if(timer){clearTimeout(timer);timer=0;}
+    teardownGraph();
+    playBtn.textContent="▶ PLAY"; playBtn.classList.remove("playing");
+    return;
+  }
+  try{
+    if(!ctx)initAudio(); else if(!master)buildGraph();
+    if(ctx.state!=="running")await ctx.resume();
+  }catch(e){ playBtn.textContent="▶ PLAY"; return; }
+  playing=true; applyState();
+  strikeLog=[]; ndSig=""; noteInst={}; keyHit={};
+  dots.forEach(function(d){d.flash=-1e9;});
+  t0aud=ctx.currentTime+0.1; tickN=0; pathPtr=0; walkF=0; chordHalf=0;
+  playBtn.textContent="⏸ STOP"; playBtn.classList.add("playing");
+  timer=setTimeout(pump,20);
 };
 /* leaving the tab stops the music — no background playback */
 document.addEventListener("visibilitychange",function(){
@@ -905,7 +864,9 @@ document.addEventListener("visibilitychange",function(){
 document.getElementById("newBtn").onclick=function(){
   hash=randHash(); MAN={}; dealAll(hash);
   walkF=0; chordHalf=0;
+  try{history.replaceState(null,"","#token="+hash);}catch(e){}
   buildDots(); applyState(); syncUI(); refreshReadout();
+  if(playing)restartPlayback();
 };
 
 dealAll(hash);
@@ -928,8 +889,7 @@ draw();
       document.documentElement.setAttribute("data-theme", t);
       try{ localStorage.setItem("coattails-theme", t); }catch(e){}
       sync();
-      /* the keyboard paints its selected key from the theme at
-         build time, so rebuild the controls on a flip */
+      /* rebuild controls so selected states follow the theme */
       try{ if(typeof syncUI==="function") syncUI(); }catch(e){}
     });
   });
