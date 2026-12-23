@@ -141,8 +141,6 @@
 <div class="sec" style="color:#00f0ff">MELODY — INTERVAL PATH</div>
 <div class="rlabel">PATTERN</div>
 <div class="row" id="pathRow"></div>
-<div class="rlabel">NOTES IN THE PATTERN</div>
-<div class="row" id="statesRow"></div>
 <canvas id="seqCv" width="360" height="80" style="margin-top:8px" role="img" aria-label="Drawing of the dealt melody pattern"></canvas>
 
 <div class="row" style="margin-top:18px">
@@ -151,9 +149,9 @@
   <span class="note" id="midiStatus">live note stream for a DAW — four voice channels plus bass, pitch bend carries the Pythagorean spelling + A=432 offset</span>
 </div>
 <div class="sec" style="color:#8b2bff">MOTION</div>
-<div class="readout">Ninety-nine dots ride a Fibonacci sphere — even height steps, golden-angle turns — which turns half a revolution per loop. Each dot is dealt a harmonic — 2, 3, 4, 6, 8 or 12 — and blinks at that multiple of the loop's frequency, its peaks locked to the loop's 24 beats, so the sphere's rhythm repeats exactly, loop after loop. Depth does the shading: the far side paints first, smaller and dimmer, and dots swell as they swing near. Every dot carries a near-black ink centre that slowly breathes in size on its own phase, borrowed from Sporadic Geometries, while the colour itself only keeps the harmonic blink. A struck dot's ink swells to a full core and throws a train of three ripples; every other dot that sounded the same pitch earlier in the loop answers with a dimmer core. A thread spirals through the points, fading with depth.</div>
+<div class="readout">Ninety-nine dots ride a Fibonacci sphere — even height steps, golden-angle turns — which turns half a revolution per loop. Each dot is dealt a harmonic — 2, 3, 4, 6, 8 or 12 — and blinks at that multiple of the loop's frequency, its peaks locked to the loop's 14 beats, so the sphere's rhythm repeats exactly, loop after loop. Depth does the shading: the far side paints first, smaller and dimmer, and dots swell as they swing near. Every dot carries a near-black ink centre that slowly breathes in size on its own phase, borrowed from Sporadic Geometries, while the colour itself only keeps the harmonic blink. A struck dot's ink swells to a full core and throws a train of three ripples; every other dot that sounded the same pitch earlier in the loop answers with a dimmer core. A thread spirals through the points, fading with depth.</div>
 <div class="sec" style="color:#ff2bd6">BUILD</div>
-<div class="readout">Every token is a hash, and the hash deals the song. The root is always G and the tempo is always 35 BPM — 24 beats, about 41.1 seconds, two strikes on every beat — so what the hash chooses is the harmony, Lydian Lift or Verdi Major at an even 50% each, one of four melodic interval paths (Arpeggio, Stepwise Rise, Stepwise Fall or Wave), and three to eight notes in the pattern. The melody walks its path inside a frame the sphere steers itself: strikes vote the frame around the circle of fifths, and the chord can step only at the loop's midpoint, when at least three third-harmonic dots peak together there. The key and scale never climb and the frame resets every loop; a five- or seven-note pattern doesn't divide the 48 strikes evenly, so those melodies phase gently and come back into alignment after five or seven loops.<br><br>Each dot is dealt into one of two registers, 75% into the higher one. Tuning is Pythagorean and letter-exact — every pitch spelled, never rounded — at A4 = 432 Hz. Each strike layers pluck and throat with a 40 ms flam, shadowed by a second voice a fifth above; where a scale spells a sour fifth, the shadow snaps to a true Pythagorean fifth. A low bass anchors each half of the loop and carries a quiet 2× harmonic, so the root survives small speakers. Underneath, a third voice swells on the same root — sine, triangle and a 2× partial through a lowpass, rising and releasing with each half of the loop. Strikes are flat — no accents — and the sound runs through a mastering chain of glue compression, a −3.5 dB limiter and a soft clipper that caps the loudest possible moment at −1.07 dBFS. MIDI out gives each sounding voice its own channel, with the bass on a fifth, and bends every note to its exact Pythagorean pitch. Leave the tab, and the music stops.</div>
+<div class="readout">Every token is a hash, and the hash deals the song. The root is always G and the tempo is always 35 BPM — 14 beats, 24.0 seconds a loop, two strikes on every beat, 28 strikes in all — so what the hash chooses is the harmony, Lydian Lift or Verdi Major at an even 50% each, and one of four melodic interval paths (Arpeggio, Stepwise Rise, Stepwise Fall or Wave). The pattern takes its length from the harmony's own scale — seven notes for either harmony — so the note count is never dealt on its own, and the 28 strikes divide exactly by those seven notes: the pattern makes four complete passes every loop, two in each half, and every loop repeats identically. The melody walks its path inside a frame the sphere steers itself: strikes vote the frame around the circle of fifths, and the chord can step only at the loop's midpoint, beat 7, when at least three third-harmonic dots peak together there. The key and scale never climb and the frame resets every loop.<br><br>Each dot is dealt into one of two registers, 75% into the higher one. Tuning is Pythagorean and letter-exact — every pitch spelled, never rounded — at A4 = 432 Hz. Each strike layers pluck and throat with a 40 ms flam, shadowed by a second voice a fifth above; where a scale spells a sour fifth, the shadow snaps to a true Pythagorean fifth. A low bass anchors each half of the loop and carries a quiet 2× harmonic, so the root survives small speakers. Underneath, a third voice swells on the same root — sine, triangle and a 2× partial through a lowpass, rising and releasing with each half of the loop. Strikes are flat — no accents — and the sound runs through a mastering chain of glue compression, a −3.5 dB limiter and a soft clipper that caps the loudest possible moment at −1.07 dBFS. MIDI out gives each sounding voice its own channel, with the bass on a fifth, and bends every note to its exact Pythagorean pitch. Leave the tab, and the music stops.</div>
 <footer class="lkf">
   <div class="socials">
     <a href="https://www.facebook.com/calvinfought/" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.49h-2.8V24C19.62 23.1 24 18.1 24 12.07z"/></svg></a>
@@ -172,16 +170,23 @@
    HASH-SEED HARMONIC SYNTHESIZER — one hash deals one token.
    99 dots on a Fibonacci sphere blink at integer harmonics of
    the loop frequency (h in {2,3,4,6,8,12}, dealt freely per
-   dot), peaks phase-locked to the 24-tick grid; the top-2
+   dot), peaks phase-locked to the loop; the top-2
    strikes per tick play the hash-dealt pattern melody.
-   Locked 2026-12-20: root G only, 35 BPM only (24 beats,
-   41.142857s), Lydian Lift / Verdi Major at 50/50, and four
-   patterns (Arpeggio, Stepwise Rise/Fall, Wave). Voice Both
-   (pluck + throat, 40ms flam), fifth above, warm bass swell,
-   Pythagorean A=432Hz, two registers dealt 75% high. The key
-   never climbs and the frame resets each loop; 5/7-note
-   patterns phase across loops because 48 strikes do not divide
-   evenly, realigning after 5/7 loops.
+   Locked 2026-12-20: root G only, 35 BPM only, Lydian Lift /
+   Verdi Major at 50/50, and four patterns (Arpeggio, Stepwise
+   Rise/Fall, Wave). Voice Both (pluck + throat, 40ms flam),
+   fifth above, warm bass swell, Pythagorean A=432Hz, two
+   registers dealt 75% high. The key never climbs and the frame
+   resets each loop.
+   Locked 2026-12-23: BEATS=14 (24.0s a loop) and the pattern
+   length follows the harmony's scale (7 notes for either
+   harmony), so states is derived, never dealt. 28 strikes
+   divide exactly by 7 notes — four complete pattern passes
+   per loop, two per half — and every loop repeats identically.
+   Calvin chose that closed structure over 8/12-beat phasing,
+   knowing the dot peaks land on a beat only ~9% of the time at
+   14 beats (the phases live on the original 24-slot grid);
+   the dot grid is deliberately not re-based.
    ============================================================ */
 
 function xmur3(str){var h=1779033703^str.length;for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;};}
@@ -201,7 +206,8 @@ var PATHS=[
  {n:"Wave",           gen:function(N){var s=[];for(var i=0;i<N;i++)s.push(Math.round(2+2*Math.sin(2*Math.PI*i/N)));return s;}}
 ];
 var ROOT_PC=7; /* G, locked 2026-12-20 */
-var BPM=35; /* sole tempo, locked 2026-12-20: 24 beats = 41.142857s */
+var BPM=35; /* sole tempo, locked 2026-12-20 */
+var BEATS=14; /* beats (ticks) per loop, locked 2026-12-23: 14 beats = 24.0s */
 var NAMES_S=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 var NAMES_F=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
 var RING_N=[12,33,33,21];
@@ -249,12 +255,12 @@ function dealAll(h){
   for(var i=0;i<PRESETS.length;i++){acc+=PRESETS[i].w;if(x<acc){hi=i;break;}}
   S.harmony=hi;
   S.path=D("path",4);
-  S.states=3+D("states",6);
+  S.states=PRESETS[S.harmony].iv.length;   /* pattern length follows the harmony — the scale length sets the note count, so states is derived here, never dealt (locked 2026-12-23) */
 }
 
 /* ---------- derived state ---------- */
 var preset=PRESETS[0], scaleLen=5, dots=[];
-var STEP=60/BPM, LOOP_SEC=STEP*24, seq=[], pathPtr=0;
+var STEP=60/BPM, LOOP_SEC=STEP*BEATS, seq=[], pathPtr=0;
 /* circle-of-fifths layers: strikes walk the melody frame by
    fifths (reset each loop, so loops stay consistent), and h=3
    fifth-ring strikes move the chord. The key is the dealt root:
@@ -271,6 +277,7 @@ function buildSeq(){
 }
 function applyState(){
   preset=PRESETS[eff("harmony")];
+  S.states=preset.iv.length;   /* pattern length = the effective harmony's scale length */
   scaleLen=curScaleLen();
   seq=buildSeq(); pathPtr=0;
   FIFTH_DEG=fifthStepDeg();
@@ -284,7 +291,7 @@ function buildDots(){
   for(var r=0;r<4;r++)for(var i=0;i<RING_N[r];i++){
     var h=HARMS[Math.floor(rnd()*HARMS.length)];
     var dir=(r%2===0)?1:-1;
-    var pk=Math.floor(rnd()*(24/h));   /* first peak lands on this tick */
+    var pk=Math.floor(rnd()*(24/h));   /* phase slot: ph below is in loop fractions, kept identical to the 24-beat build so the dot deal (h, dir, phase, register, colour) is unchanged per hash; peaks fall at loop fractions pk/24 + j/h */
     /* Fibonacci sphere: the phyllotaxis spiral wrapped on a ball —
        even height steps, golden-angle turns */
     var sy=1-2*(idx+0.5)/99, sr=Math.sqrt(Math.max(0,1-sy*sy)), st=idx*GA;
@@ -304,7 +311,7 @@ function buildDots(){
 }
 /* dot brightness: blink frequency = h x loop frequency, peaks on ticks */
 function dotBright(d,el){
-  var u=el/STEP*d.h/24;
+  var u=el/STEP*d.h/BEATS;   /* beats elapsed -> loop fraction x h: blink = h x loop frequency, as before */
   return 0.5+0.5*Math.sin(Math.PI*2*(d.dir*u+d.ph));
 }
 function degToSemi(deg,iv){
@@ -575,7 +582,7 @@ function scheduleTick(t,li){
   for(var i=0;i<dots.length;i++){
     var d=dots[i];
     var b=dotBright(d,el);
-    /* tiny hash tiebreak (+<0.005): ~24 dots peak simultaneously on the
+    /* tiny hash tiebreak (+<0.005): many dots peak near-simultaneously on the
        harmonic grid, and a plain sort resolves that tie in index order —
        inner rings first, outer rings never. Genuinely brighter dots
        still win; equals now rotate fairly, per token and tick. */
@@ -587,7 +594,7 @@ function scheduleTick(t,li){
     if(nowEl)nowEl.innerHTML='key <b>'+nameFor(playRoot,preset.flat)+'</b> · <b class="chord">'+vampRootName(chordHalf,playRoot)+'</b> <span class="note">('+preset.vampN+')</span>';
   }
   if(li===0){ chordHalf=0; walkF=0; bassNote(0,t); swellNote(0,t); nowLine(); }
-  else if(li===12){
+  else if(li===BEATS/2){
     /* the chord has exactly one decision point: the midpoint. If
        the fifth ring aligns there (at least 3 of the h=3 dots at
        exact peak), the chord steps and the bass follows; otherwise
@@ -619,7 +626,7 @@ function pump(){
   var now=ctx.currentTime;
   while(t0aud+tickN*STEP<now+0.5){
     var tt=t0aud+tickN*STEP;
-    if(tt>=now-0.1)scheduleTick(tt,tickN%24);
+    if(tt>=now-0.1)scheduleTick(tt,tickN%BEATS);
     tickN++;
   }
   timer=setTimeout(pump,50);
@@ -953,8 +960,8 @@ function buildHarmRow(){
     el.appendChild(b);
   });
 }
-var KEYMAP={harmRow:"harmony",pathRow:"path",statesRow:"states"};
-var VALMAP={states:[3,4,5,6,7,8]};
+var KEYMAP={harmRow:"harmony",pathRow:"path"};
+var VALMAP={};
 function pick(id,i){
   var k=KEYMAP[id];
   MAN[k]=VALMAP[k]?VALMAP[k][i]:i;
@@ -974,7 +981,6 @@ function restartPlayback(){
 function syncUI(){
   buildHarmRow();
   mkRow("pathRow",PATHS.map(function(p){return p.n;}),eff("path"));
-  mkRow("statesRow",[3,4,5,6,7,8],eff("states")-3);
 }
 function drawSeq(){
   var c=document.getElementById("seqCv"); if(!c||!seq.length)return;
@@ -1009,7 +1015,7 @@ function refreshReadout(){
     'harmony <b class="trait">'+preset.n+'</b> <span class="wt">'+preset.w+'%</span> · scale <b>'+pat+'</b><br>'+
     'vamp <b class="chord">'+vampRootName(0)+' → '+vampRootName(1)+'</b> <span class="note">('+preset.vampN+')</span><br>'+
     'melody <b class="trait">'+mel+'</b><br>'+
-    'loop <b class="trait">35 BPM</b> <span class="note">(24 beats · 41.1s)</span><br>'+
+    'loop <b class="trait">35 BPM</b> <span class="note">(14 beats · 24.0s)</span><br>'+
     '<span id="now"></span>';
   drawSeq();
 }
