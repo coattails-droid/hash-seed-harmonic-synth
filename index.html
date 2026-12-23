@@ -151,7 +151,7 @@
 <div class="sec" style="color:#8b2bff">MOTION</div>
 <div class="readout">Ninety-nine dots ride a Fibonacci sphere — even height steps, golden-angle turns — which turns half a revolution every three loops. Each dot is dealt a harmonic — 2, 3, 4, 6, 8 or 12 — and blinks at that multiple of the loop's frequency, its peaks locked to the loop's 14 beats, so the sphere's rhythm repeats exactly, loop after loop. Depth does the shading: the far side paints first, smaller and dimmer, and dots swell as they swing near. Every dot carries a near-black ink centre that slowly breathes in size on its own phase, borrowed from Sporadic Geometries, while the colour itself only keeps the harmonic blink. A struck dot's ink swells to a full core and throws a train of three ripples; every other dot that sounded the same pitch earlier in the loop answers with a dimmer core. A thread spirals through the points, fading with depth.</div>
 <div class="sec" style="color:#ff2bd6">BUILD</div>
-<div class="readout">Every token is a hash, and the hash deals the song. The root is always G and the tempo is always 35 BPM — 14 beats, 24.0 seconds a loop, two strikes on every beat, 28 strikes in all — so what the hash chooses is the harmony, Lydian Lift or Verdi Major at an even 50% each, and one of five melodic interval paths (Arpeggio, Stepwise Rise, Stepwise Fall, Wave or Pedal Tone), dealt evenly at 20% each in expectation. The pattern takes its length from the harmony's own scale — seven notes for either harmony — so the note count is never dealt on its own, and the 28 strikes divide exactly by those seven notes: the pattern makes four complete passes every loop, two in each half, and every loop repeats identically. The melody walks its path inside a frame the sphere steers itself: strikes vote the frame around the circle of fifths, and the chord can step only at the loop's midpoint, beat 7, when at least three third-harmonic dots peak together there. The key and scale never climb and the frame resets every loop.<br><br>Each dot is dealt into one of two registers, 75% into the higher one. Tuning is Pythagorean and letter-exact — every pitch spelled, never rounded — at A4 = 432 Hz. Each strike layers pluck and throat with a 40 ms flam, shadowed by a second voice a fifth above; where a scale spells a sour fifth, the shadow snaps to a true Pythagorean fifth. A low bass anchors each half of the loop and carries a quiet 2× harmonic, so the root survives small speakers. Underneath, a third voice swells on the same root — sine, triangle and a 2× partial through a lowpass, rising and releasing with each half of the loop. Strikes are flat — no accents — and the sound runs through a mastering chain of glue compression, a −3.5 dB limiter and a soft clipper that caps the loudest possible moment at −1.07 dBFS. MIDI out gives each sounding voice its own channel, with the bass on a fifth, and bends every note to its exact Pythagorean pitch. Leave the tab, and the music stops.</div>
+<div class="readout">Every token is a hash, and the hash deals the song. The root is always G and the tempo is always 35 BPM — 14 beats, 24.0 seconds a loop, two strikes on every beat, 28 strikes in all — so what the hash chooses is the harmony, Lydian Lift or Verdi Major at an even 50% each, and one of five melodic interval paths (Arpeggio, Stepwise Rise, Stepwise Fall, Wave or Pedal Tone), dealt evenly at 20% each in expectation. The pattern takes its length from the harmony's own scale — seven notes for either harmony — so the note count is never dealt on its own, and the 28 strikes divide exactly by those seven notes: the pattern makes four complete passes every loop, two in each half, and every loop repeats identically. The hash also deals a between-notes fill layer: eight fills a loop in a fixed order (climber, turn, climber, turn, turn, turn, answer-back, answer-back), scattered by the hash across the offbeats. The token's climber — Scale Run, Arpeggio Sweep or Cascade — is dealt from the hash as its own trait, Fill Climber; each answer-back echoes up or down on its own hash bit; fills after even beats are accented at full strike weight; and every fill lands exactly on the next strike's note. The melody walks its path inside a frame the sphere steers itself: strikes vote the frame around the circle of fifths, and the chord can step only at the loop's midpoint, beat 7, when at least three third-harmonic dots peak together there. The key and scale never climb and the frame resets every loop.<br><br>Each dot is dealt into one of two registers, 75% into the higher one. Tuning is Pythagorean and letter-exact — every pitch spelled, never rounded — at A4 = 432 Hz. Each strike layers pluck and throat with a 40 ms flam, shadowed by a second voice a fifth above; where a scale spells a sour fifth, the shadow snaps to a true Pythagorean fifth. A low bass anchors each half of the loop and carries a quiet 2× harmonic, so the root survives small speakers. Underneath, a third voice swells on the same root — sine, triangle and a 2× partial through a lowpass, rising and releasing with each half of the loop. The main strikes are flat — no accents — and the sound runs through a mastering chain of glue compression, a −3.5 dB limiter and a soft clipper that caps the loudest possible moment at −1.07 dBFS. MIDI out gives each sounding voice its own channel, with the bass on a fifth, and bends every note to its exact Pythagorean pitch. Leave the tab, and the music stops.</div>
 <footer class="lkf">
   <div class="socials">
     <a href="https://www.facebook.com/calvinfought/" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.49h-2.8V24C19.62 23.1 24 18.1 24 12.07z"/></svg></a>
@@ -189,6 +189,14 @@
    knowing the dot peaks land on a beat only ~9% of the time at
    14 beats (the phases live on the original 24-slot grid);
    the dot grid is deliberately not re-based.
+   Adopted 2026-12-23: a hash-dealt fill layer — eight fills
+   a loop in Calvin's fixed order (climber, turn, climber,
+   turn, turn, turn, answer-back, answer-back) on hash-chosen
+   offbeats, the token's climber dealt from the hash (the
+   Fill Climber trait), each answer-back's echo direction
+   dealt on its own hash bit, fills after even beats
+   accented, every fill landing exactly on the next strike's
+   note. See FILL LAYER.
    ============================================================ */
 
 function xmur3(str){var h=1779033703^str.length;for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;};}
@@ -259,6 +267,12 @@ function dealAll(h){
   S.harmony=hi;
   S.path=D("path",5);   /* five patterns since Pedal Tone returned 2026-12-23: %5 re-deals every token's pattern, harmony untouched */
   S.states=PRESETS[S.harmony].iv.length;   /* pattern length follows the harmony — the scale length sets the note count, so states is derived here, never dealt (locked 2026-12-23) */
+  S.climber=D("climber",3);   /* fill layer: which of the three climbers this token owns (the Fill Climber trait) */
+  var fo=D("filloct",4);   /* fill layer: two answer-back echo bits from one slice — bit 0 deals the first answer-back, bit 1 the second, so a token can echo up then down, down then up, or the same way twice */
+  S.answerDirs=[(fo&1)?1:-1,(fo&2)?1:-1];
+  var fslots=[0,1,2,3,4,5,6,7,8,9,10,11,12,13], fr=mulberry32(xmur3(h+"fillslots")());
+  for(var fi=fslots.length-1;fi>0;fi--){var fj=Math.floor(fr()*(fi+1)),ft=fslots[fi];fslots[fi]=fslots[fj];fslots[fj]=ft;}
+  S.fillSlots=fslots.slice(0,8).sort(function(a,b){return a-b;});   /* fill layer: eight distinct offbeat slots, sorted */
 }
 
 /* ---------- derived state ---------- */
@@ -342,6 +356,8 @@ function noteNameFromMf(mf){ var m=Math.round(mf); return nameFor(m,preset.flat)
    are logged with their audio time and the draw loop only shows
    a note when its moment actually arrives */
 var strikeLog=[], ndSig="";
+var lastDegs=[];   /* fill layer: combined degrees of the last three main strikes, for answer-backs */
+var FILL_LOG=[];   /* fill layer: every fill scheduled (kind, degrees, landing), for verification */
 function vampRootName(half,rp){return nameFor((rp===undefined?ROOT_PC:rp)+preset.vamp[half],preset.flat);}
 
 /* ---------- synth ---------- */
@@ -545,6 +561,7 @@ function doStrike(dotIdx,vel,t,half,degOv){
   var d=dots[dotIdx];
   var deg=(degOv!==undefined)?degOv:nextDeg();
   deg+=walkF;   /* the circle walk: strikes keep stepping this frame */
+  lastDegs.push(deg); if(lastDegs.length>3)lastDegs.shift();   /* fill layer: history for answer-backs */
   var nf=noteFreq(deg,d.oct,half);
   voiceStrike(nf,vel,t);
   var ch1=midiCh++%4; midiNote(nf.mf,vel,t-0.04,0.035,ch1); midiNote(nf.mf,vel,t,STEP*0.95,ch1);
@@ -623,6 +640,90 @@ function scheduleTick(t,li){
   if(votes>0)walkF+=FIFTH_DEG; else if(votes<0)walkF-=FIFTH_DEG;
   if(walkF>2*FIFTH_DEG)walkF=4*FIFTH_DEG-walkF;
   if(walkF<-FIFTH_DEG)walkF=-2*FIFTH_DEG-walkF;
+  scheduleFill(t,li,el);   /* fill layer: the half-beat after this tick may carry a fill into the next tick */
+}
+
+/* ---------- FILL LAYER — adopted by Calvin 2026-12-23 ----------
+   Calvin's design, confirmed by him: the token hash IS the seed,
+   and the hash deals a between-notes fill layer. Per loop, exactly
+   eight fills in his fixed order — climber, turn, climber, turn,
+   turn, turn, answer-back, answer-back — assigned by the hash to
+   eight distinct offbeats; the two answer-backs close the loop.
+   Offbeat slot s is the half-beat after tick s; its fill plays inside
+   that half-beat and lands on tick s+1's first main strike. The hash
+   also deals which of the three climbers the token owns, and both
+   climber slots play that same climber. Each answer-back echoes the
+   last three pattern degrees one scale-octave up or down on its OWN
+   hash bit (bit 0 of the "filloct" slice for the first answer-back,
+   bit 1 for the second), so one token can echo up then down.
+   Accents: a fill whose offbeat follows an even-indexed beat
+   (0, 2, 4, 6, 8, 10, 12) plays at main-strike weight (0.9); the
+   others stay quiet at FILL_VEL. Every fill's last note IS
+   the landing note (same combined degree, register and chord half,
+   peeked with the tick's own selection rules below), so a fill
+   cannot wander off the song. Fills sound the main voice (pluck +
+   throat) with no fifth companion and no MIDI. Only new hash slices
+   are read ("climber", "filloct", "fillslots"); the harmony,
+   pattern and dot deals are untouched. */
+var CLIMBERS=[
+ {n:"Scale Run",      offs:[-4,-3,-2,-1,0]},   /* walk straight up the scale into the landing note */
+ {n:"Arpeggio Sweep", offs:[-7,-5,-3,0]},      /* climb the chord tones only, landing on the top */
+ {n:"Cascade",        offs:[7,4,2,0]}          /* the sweep in reverse: tumble down the chord tones into the landing */
+];
+var FILL_ORDER=["climber","turn","climber","turn","turn","turn","answer","answer"];   /* Calvin's order: the answer-backs close the loop */
+var FILL_VEL=0.35;   /* main strikes play at 0.9 — quiet fills sit underneath */
+var FILL_ACCENT_VEL=0.9;   /* fills after even-indexed beats play at main-strike weight */
+function peekStrike(liNext,elNext){
+  /* the first main strike tick liNext will play, recomputed with
+     that tick's own rules — same brightness candidates and hash
+     tiebreak, same midpoint chord decision, same frame — so the
+     fill can land on it exactly */
+  var cand=[];
+  for(var i=0;i<dots.length;i++){
+    var d=dots[i], b=dotBright(d,elNext);
+    if(b>0.88)cand.push({i:i,b:b+(cyrb53(hash+"tie"+liNext+"_"+i)%1000)/1000*0.005});
+  }
+  cand.sort(function(a,b){return b.b-a.b;});
+  var half=chordHalf, wf=walkF;
+  if(liNext===0){ half=0; wf=0; }   /* tick 0 resets the chord and the frame before its strikes */
+  else if(liNext===BEATS/2){
+    var ringN=0;
+    for(var ri=0;ri<dots.length;ri++)if(dots[ri].h===3&&dotBright(dots[ri],elNext)>0.99)ringN++;
+    if(ringN>=3)half=1-chordHalf;
+  }
+  var di=cand.length?cand[0].i:(cyrb53(hash+"fl"+liNext)%dots.length);
+  return {deg:seq[pathPtr%seq.length]+wf, oct:dots[di].oct, half:half};
+}
+function scheduleFill(t,li,el){
+  var slot=S.fillSlots.indexOf(li); if(slot<0)return;
+  var kind=FILL_ORDER[slot];
+  var land=peekStrike((li+1)%BEATS, el+STEP);
+  var degs, ansDir=0;
+  if(kind==="climber"){
+    degs=CLIMBERS[S.climber].offs.map(function(o){return land.deg+o;});
+  }else if(kind==="turn"){
+    degs=[land.deg+1,land.deg,land.deg-1,land.deg];   /* above it, the note, below it, the note again */
+  }else{
+    /* answer-back: the last three sounded pattern degrees, echoed
+       one scale-octave up or down on THIS answer-back's own hash
+       bit (the two answer-backs are dealt independently), then the
+       landing note itself as the resolution */
+    ansDir=S.answerDirs[FILL_ORDER.slice(0,slot).filter(function(k){return k==="answer";}).length];
+    var sh=ansDir*curScaleLen(), hist=lastDegs.slice();
+    while(hist.length<3)hist.unshift(hist.length?hist[0]:land.deg);
+    degs=[hist[0]+sh,hist[1]+sh,hist[2]+sh,land.deg];
+  }
+  var acc=(li%2===0);   /* accent anchor: a fill after an even-indexed beat plays at main-strike weight */
+  var vel=acc?FILL_ACCENT_VEL:FILL_VEL;
+  var n=degs.length, mfs=[];
+  for(var i=0;i<n;i++){
+    var tt=t+STEP/2+(STEP/2)*(i/(n-1));   /* spread across the half-beat, last note on the tick */
+    var nf=noteFreq(degs[i],land.oct,land.half);
+    mfs.push(+nf.mf.toFixed(5));
+    voiceStrike(nf,vel,tt);
+  }
+  FILL_LOG.push({loop:Math.floor((t-t0aud)/LOOP_SEC),afterTick:li,slot:slot,kind:kind,acc:acc,vel:vel,dir:ansDir,
+    climber:CLIMBERS[S.climber].n,degs:degs,mfs:mfs,landDeg:land.deg,landMf:mfs[n-1],landAt:+(t-t0aud+STEP).toFixed(4)});
 }
 function pump(){
   if(!timer)return;
@@ -1019,6 +1120,7 @@ function refreshReadout(){
     'harmony <b class="trait">'+preset.n+'</b> <span class="wt">'+preset.w+'%</span> · scale <b>'+pat+'</b><br>'+
     'vamp <b class="chord">'+vampRootName(0)+' → '+vampRootName(1)+'</b> <span class="note">('+preset.vampN+')</span><br>'+
     'melody <b class="trait">'+mel+'</b><br>'+
+    'fills <b class="trait">'+CLIMBERS[S.climber].n+'</b> <span class="note">(eight per loop on offbeats '+S.fillSlots.join(" ")+' · answer-backs echo '+(S.answerDirs[0]>0?"up":"down")+' then '+(S.answerDirs[1]>0?"up":"down")+' · accents after even beats)</span><br>'+
     'loop <b class="trait">35 BPM</b> <span class="note">(14 beats · 24.0s)</span><br>'+
     '<span id="now"></span>';
   drawSeq();
