@@ -37,7 +37,7 @@
   canvas { border:1px solid #2a2a2a; border-radius:8px; background:#000; }
   #cv { width:min(480px,94vw); height:auto; }
   #vizWrap { position:relative; width:min(480px,94vw); }
-  #vizWrap #cv { width:100%; display:block; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+  #vizWrap #cv { width:100%; display:block; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
   #cv:focus-visible { outline:2px solid #00f0ff; outline-offset:2px; }
   .viewHint { font-size:11.5px; color:#9a937f; text-align:center; margin:8px 16px 0; letter-spacing:0.4px; }
   #noteDisplay { position:absolute; bottom:5px; right:6px; z-index:3; pointer-events:none;
@@ -133,8 +133,8 @@
   <button id="newBtn" class="big">🎲 NEW TOKEN</button>
 </div>
 <div class="readout" id="readout"></div>
-<div id="vizWrap"><canvas id="cv" width="480" height="480" role="img" tabindex="0" aria-label="Ninety-nine colored dots on a slowly turning sphere, blinking in harmonic rhythm. Drag to spin, pinch or scroll to zoom, double-tap or double-click to reset. Arrow keys spin, plus and minus zoom, zero resets."></canvas><div id="noteDisplay" aria-hidden="true"></div></div>
-<div class="viewHint">drag the sphere to spin it · pinch or scroll to zoom · double-tap/click brings it home</div>
+<div id="vizWrap"><canvas id="cv" width="480" height="480" role="img" tabindex="0" aria-label="Ninety-nine colored dots on a slowly turning sphere, blinking in harmonic rhythm. Pinch or scroll to zoom, double-tap or double-click to reset the zoom. Plus and minus keys zoom, zero resets."></canvas><div id="noteDisplay" aria-hidden="true"></div></div>
+<div class="viewHint">pinch or scroll to zoom · double-tap/click resets the zoom</div>
 
 <div class="sec" style="color:#00ff66">HARMONY</div>
 <div class="row" id="harmRow"></div>
@@ -202,6 +202,13 @@
    of the loop and exactly four accented per token — replacing
    the free scatter, whose per-token halves and accents ranged
    1–7 over 100,000 hashes.
+   Spin removed 2026-12-23: tap-to-spin (drag, tap shove,
+   inertia, arrow keys) is gone from this page and the token
+   alike, at Calvin's call; pinch and scroll zoom remain, and
+   double-tap/click now eases only the zoom home. The sphere
+   turns only at its own locked rate. Removing spin also
+   freed the bytes that brought the token page back under
+   its 48,000-byte cap. See VIEW.
    ============================================================ */
 
 function xmur3(str){var h=1779033703^str.length;for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;};}
@@ -759,131 +766,89 @@ function pump(){
 /* ---------- visuals ---------- */
 var cv=document.getElementById("cv"), cx2d=cv.getContext("2d"), glowSprites={}, lastDraw=0;
 /* ============================================================
-   VIEW — drag to spin, pinch or scroll to zoom (audition v2,
-   2026-12-20). Visual only: VIEW holds a rotation offset and
-   a zoom that draw() adds to the projection. Nothing here
-   touches the audio clock, scheduler, dealing, traits or
-   tuner, and no RNG is read, so a token's song can't move
-   however hard anyone throws the sphere.
+   VIEW — pinch or scroll to zoom (spin removed 2026-12-23).
+   Visual only: VIEW holds a zoom that draw() adds to the
+   projection. Nothing here touches the audio clock, scheduler,
+   dealing, traits or tuner, and no RNG is read, so a token's
+   song can't move however anyone handles the sphere.
 
-   The first audition failed Calvin's hands for two plain
-   reasons: pointermove only handled pinch (a drag over 12px
-   was deliberately discarded as "not a tap"), and the wheel
-   handler returned early unless ctrl/cmd was held. This one
-   builds what hands actually expect.
+   Calvin removed tap-to-spin the day he adopted the balanced
+   fill deal: drag-to-spin, the tap shove, the inertia coast
+   and arrow-key rotation are all gone, along with the
+   rotation offset they fed. The sphere turns only at its own
+   locked rate — half a revolution per three loops, the slower
+   motion he approved earlier that night — and no hand can
+   hurry or hold it. Removing the spin code also freed the
+   bytes that brought the on-chain token page back under its
+   48,000-byte cap with headroom to spare.
 
-   Drag follows the pointer. Horizontal movement does most of
-   the work because that's the direction the front of the
-   sphere travels; a little vertical is folded in so a
-   diagonal throw still feels like a throw. Release keeps the
-   velocity of the last ~100ms (holding still before letting
-   go means no throw), then exponential friction with a 1.8s
-   time constant coasts it back to the music's own turn. A
-   quick tap still shoves, and double-tap/click eases spin
-   and zoom home over 0.6s.
-
-   Pinch and plain scroll wheel both zoom around the centre,
-   0.65x to 2x. The wheel won't scroll the page while it's
-   over the canvas — that's the trade Calvin asked for by
-   trying it. touch-action:none makes the sphere itself a
-   touch surface so drags and pinches can't be stolen by
-   scrolling; everywhere outside the sphere, the page
-   scrolls normally. Keyboard: arrows shove, + / - zoom,
-   0 brings it home. Reduced motion: drag and zoom stay
-   under the visitor's fingers, but nothing coasts.
+   What remains is zoom, 0.65x to 2x around the centre.
+   Pinch and plain scroll wheel both zoom; the wheel won't
+   scroll the page while it's over the canvas. touch-action:
+   pan-y hands vertical touch drags to the page, so a swipe
+   scrolls past the sphere instead of being trapped by it,
+   while a two-finger pinch still arrives as pointer events
+   and zooms. Double-tap/click eases the zoom home over 0.6s.
+   Keyboard: + / - zoom, 0 brings it home. Reduced motion:
+   zoom stays under the visitor's fingers, and a reset
+   applies at once instead of easing.
    ============================================================ */
-var VIEW={offset:0,vel:0,zoom:1,last:0,reset:null};
+var VIEW={zoom:1,last:0,reset:null};
 var VIEW_MIN=0.65, VIEW_MAX=2;
 function viewClampZoom(){VIEW.zoom=Math.max(VIEW_MIN,Math.min(VIEW_MAX,VIEW.zoom));}
 function viewReduced(){return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}
-function viewImpulse(dir,lever){
-  VIEW.reset=null;
-  if(viewReduced()){VIEW.offset+=dir*0.3*(0.5+lever);VIEW.vel=0;return;}
-  VIEW.vel=Math.max(-6,Math.min(6,VIEW.vel+dir*(0.7+1.1*lever)));
-}
 function viewReset(){
-  VIEW.vel=0;
-  var o=VIEW.offset%(Math.PI*2);
-  if(o>Math.PI)o-=Math.PI*2; if(o<-Math.PI)o+=Math.PI*2;
-  VIEW.offset=o;
-  VIEW.reset={t0:performance.now(),o0:o,z0:VIEW.zoom};
-  if(viewReduced()){VIEW.offset=0;VIEW.zoom=1;VIEW.reset=null;}
+  VIEW.reset={t0:performance.now(),z0:VIEW.zoom};
+  if(viewReduced()){VIEW.zoom=1;VIEW.reset=null;}
 }
 function viewStep(now){
   if(!VIEW.last){VIEW.last=now;return;}
-  var dt=Math.min(0.1,Math.max(0,(now-VIEW.last)/1000)); VIEW.last=now;
+  VIEW.last=now;
   if(VIEW.reset){
     var u=Math.min(1,(now-VIEW.reset.t0)/600), e=1-Math.pow(1-u,3);
-    VIEW.offset=VIEW.reset.o0*(1-e);
     VIEW.zoom=VIEW.reset.z0+(1-VIEW.reset.z0)*e;
-    if(u>=1){VIEW.offset=0;VIEW.zoom=1;VIEW.reset=null;}
-    return;
-  }
-  if(VIEW.vel){
-    VIEW.offset+=VIEW.vel*dt;
-    VIEW.vel*=Math.exp(-dt/1.8);
-    if(Math.abs(VIEW.vel)<0.002)VIEW.vel=0;
+    if(u>=1){VIEW.zoom=1;VIEW.reset=null;}
   }
 }
 (function(){
   if(!cv.addEventListener)return;
-  var pts=new Map(), pinch=null, drag=null, lastTap=null, spent=false;
-  function rel(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};}
+  var pts=new Map(), downs=new Map(), pinch=null, lastTap=null, spent=false;
+  function rel(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
   function pinchDist(){var a=[...pts.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}
   cv.addEventListener("pointerdown",function(e){
-    e.preventDefault();
     try{cv.setPointerCapture(e.pointerId);}catch(_){}
-    var p=rel(e); pts.set(e.pointerId,p); VIEW.reset=null; VIEW.vel=0;
-    if(pts.size===2){pinch={d:pinchDist(),z:VIEW.zoom};drag=null;spent=true;}
-    else if(pts.size===1&&!spent){
-      drag={id:e.pointerId,t0:performance.now(),x0:p.x,y0:p.y,x:p.x,y:p.y,w:p.w,
-            samples:[{t:performance.now(),o:VIEW.offset}]};
-      cv.style.cursor="grabbing";
-    }
+    var p=rel(e); pts.set(e.pointerId,p);
+    downs.set(e.pointerId,{t:performance.now(),x:p.x,y:p.y});
+    VIEW.reset=null;
+    if(pts.size===2){pinch={d:pinchDist(),z:VIEW.zoom};spent=true;}
   });
   cv.addEventListener("pointermove",function(e){
     if(!pts.has(e.pointerId))return;
-    e.preventDefault();
     var p=rel(e); pts.set(e.pointerId,p);
     if(pinch&&pts.size>=2){
+      e.preventDefault();
       var d=pinchDist(); if(d>0&&pinch.d>0){VIEW.zoom=pinch.z*d/pinch.d;viewClampZoom();}
-      return;
     }
-    if(!drag||drag.id!==e.pointerId)return;
-    /* ~3 radians for a full-width horizontal drag; vertical
-       counts at a third, up spinning the same way as right */
-    VIEW.offset+=((p.x-drag.x)-(p.y-drag.y)/3)*3/drag.w;
-    drag.x=p.x; drag.y=p.y;
-    var now=performance.now();
-    drag.samples.push({t:now,o:VIEW.offset});
-    while(drag.samples.length>2&&now-drag.samples[0].t>110)drag.samples.shift();
+    /* a lone pointer's movement does nothing now: with spin
+       gone there is no drag to follow, and pan-y leaves
+       vertical touch drags to the page's own scrolling */
   });
   function end(e,cancelled){
-    var p=pts.has(e.pointerId)?rel(e):null;
-    pts.delete(e.pointerId);
+    var p=pts.has(e.pointerId)?rel(e):null, d0=downs.get(e.pointerId);
+    pts.delete(e.pointerId); downs.delete(e.pointerId);
     if(pts.size<2)pinch=null;
-    if(pts.size===0){spent=false;cv.style.cursor="grab";}
-    if(!drag||drag.id!==e.pointerId)return;
-    var d=drag; drag=null; cv.style.cursor="grab";
-    if(cancelled||!p)return;
-    var now=performance.now(), moved=Math.hypot(p.x-d.x0,p.y-d.y0);
-    if(moved<=10&&now-d.t0<350){                 /* a tap, not a drag */
-      if(lastTap&&now-lastTap.t<380&&Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<56){
-        lastTap=null; viewReset(); return;
-      }
-      lastTap={t:now,x:p.x,y:p.y};
-      var nx=(d.x0/d.w)*2-1;
-      viewImpulse(nx>=0?-1:1, Math.min(1,Math.abs(nx)));
-      return;
+    if(pts.size===0){
+      var wasSpent=spent; spent=false;
+      if(cancelled||!p||!d0||wasSpent)return;
+      var now=performance.now();
+      if(now-d0.t<350&&Math.hypot(p.x-d0.x,p.y-d0.y)<=10){
+        /* a tap, not a drag: two in a row ease the zoom home */
+        if(lastTap&&now-lastTap.t<380&&Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<56){
+          lastTap=null; viewReset(); return;
+        }
+        lastTap={t:now,x:p.x,y:p.y};
+      } else lastTap=null;
     }
-    lastTap=null;
-    if(viewReduced()){VIEW.vel=0;return;}
-    /* throw velocity from the recent samples only; a pause
-       before release leaves a stale window, so no throw */
-    var a=d.samples[0], b=d.samples[d.samples.length-1];
-    if(now-b.t<90&&b.t>a.t){
-      VIEW.vel=Math.max(-7,Math.min(7,(b.o-a.o)/((b.t-a.t)/1000)));
-    } else VIEW.vel=0;
   }
   cv.addEventListener("pointerup",function(e){end(e,false);});
   cv.addEventListener("pointercancel",function(e){end(e,true);});
@@ -893,9 +858,7 @@ function viewStep(now){
     VIEW.zoom*=Math.exp(-dy*0.0016); viewClampZoom();
   },{passive:false});
   cv.addEventListener("keydown",function(e){
-    if(e.key==="ArrowRight"){viewImpulse(1,0.8);}
-    else if(e.key==="ArrowLeft"){viewImpulse(-1,0.8);}
-    else if(e.key==="+"||e.key==="="){VIEW.reset=null;VIEW.zoom*=1.18;viewClampZoom();}
+    if(e.key==="+"||e.key==="="){VIEW.reset=null;VIEW.zoom*=1.18;viewClampZoom();}
     else if(e.key==="-"||e.key==="_"){VIEW.reset=null;VIEW.zoom/=1.18;viewClampZoom();}
     else if(e.key==="0"){viewReset();}
     else return;
@@ -946,7 +909,7 @@ function draw(ts){
      sixth loop. Project each dot, thread the spiral by depth, paint
      far side first. */
   viewStep(performance.now());
-  var spin=-(playing?(ctx.currentTime-t0aud):(reduced?0:performance.now()/1000))*(Math.PI/(3*LOOP_SEC))+VIEW.offset;  /* half a revolution per three loops (slower motion approved 2026-12-23), plus the visitor's shove */
+  var spin=-(playing?(ctx.currentTime-t0aud):(reduced?0:performance.now()/1000))*(Math.PI/(3*LOOP_SEC));  /* half a revolution per three loops (slower motion approved 2026-12-23); no visitor offset since spin was removed 2026-12-23 */
   var cf=Math.cos(spin), sf=Math.sin(spin), ct=Math.cos(0.42), stt=Math.sin(0.42);
   /* sphere packs at 0.55 of frame, then the view zooms x1.6 so the
      ball fills the frame again (0.88) — dots grow with the zoom,
