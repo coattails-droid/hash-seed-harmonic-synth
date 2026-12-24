@@ -149,7 +149,7 @@
   <span class="note" id="midiStatus">live note stream for a DAW — four voice channels plus bass, pitch bend carries the Pythagorean spelling + A=432 offset</span>
 </div>
 <div class="sec" style="color:#8b2bff">MOTION</div>
-<div class="readout">Ninety-nine dots ride a Fibonacci sphere — even height steps, golden-angle turns — which turns half a revolution every three loops. Each dot is dealt a harmonic — 2, 3, 4, 6, 8 or 12 — and blinks at that multiple of the loop's frequency, its peaks locked to the loop's 14 beats, so the sphere's rhythm repeats exactly, loop after loop. Depth does the shading: the far side paints first, smaller and dimmer, and dots swell as they swing near. Every dot carries a near-black ink centre that slowly breathes in size on its own phase, borrowed from Sporadic Geometries, while the colour itself only keeps the harmonic blink. A struck dot's ink swells to a full core and throws a train of three ripples; every other dot that sounded the same pitch earlier in the loop answers with a dimmer core. A thread spirals through the points, fading with depth.</div>
+<div class="readout">Ninety-nine dots ride a Fibonacci sphere — even height steps, golden-angle turns — which turns half a revolution every three loops. Each dot is dealt a harmonic — 2, 3, 4, 6, 8 or 12 — and blinks at that multiple of the loop's frequency, its peaks locked to the loop's 14 beats, so the sphere's rhythm repeats exactly, loop after loop. Depth does the shading: the far side paints first, smaller and dimmer, and dots swell as they swing near. Every dot carries a near-black ink centre that slowly breathes in size on its own phase, borrowed from Sporadic Geometries, while the colour itself only keeps the harmonic blink. A struck dot's ink swells to a full core and throws a train of three ripples; every other dot that sounded the same pitch earlier in the loop answers with a dimmer core. A thread spirals through the points, fading with depth. A fill's notes also radiate from the dot whose strike the fill is heading for, one note at a time, with exactly a strike's own weight: the same train of three ripples and the same ink core a struck dot shows, no stronger and no weaker, resolving as that dot sounds.</div>
 <div class="sec" style="color:#ff2bd6">BUILD</div>
 <div class="readout">Every token is a hash, and the hash deals the song. The root is always G and the tempo is always 35 BPM — 14 beats, 24.0 seconds a loop, two strikes on every beat, 28 strikes in all — so what the hash chooses is the harmony, Lydian Lift or Verdi Major at an even 50% each, and one of five melodic interval paths (Arpeggio, Stepwise Rise, Stepwise Fall, Wave or Pedal Tone), dealt evenly at 20% each in expectation. The pattern takes its length from the harmony's own scale — seven notes for either harmony — so the note count is never dealt on its own, and the 28 strikes divide exactly by those seven notes: the pattern makes four complete passes every loop, two in each half, and every loop repeats identically. The hash also deals a between-notes fill layer: eight fills a loop in a fixed order (climber, turn, climber, turn, turn, turn, answer-back, answer-back), dealt by the hash across the offbeats from a balanced hand — exactly four fills in each half of the loop and exactly four of them accented, so no token's fills bunch into one half or one weight. The token's climber — Scale Run, Arpeggio Sweep or Cascade — is dealt from the hash as its own trait, Fill Climber; each answer-back echoes up or down on its own hash bit; fills after even beats are accented at full strike weight; and every fill lands exactly on the next strike's note. The melody walks its path inside a frame the sphere steers itself: strikes vote the frame around the circle of fifths, and the chord can step only at the loop's midpoint, beat 7, when at least three third-harmonic dots peak together there. The key and scale never climb and the frame resets every loop.<br><br>Each dot is dealt into one of two registers, 75% into the higher one. Tuning is Pythagorean and letter-exact — every pitch spelled, never rounded — at A4 = 432 Hz. Each strike layers pluck and throat with a 40 ms flam, shadowed by a second voice a fifth above; where a scale spells a sour fifth, the shadow snaps to a true Pythagorean fifth. A low bass anchors each half of the loop and carries a quiet 2× harmonic, so the root survives small speakers. Underneath, a third voice swells on the same root — sine, triangle and a 2× partial through a lowpass, rising and releasing with each half of the loop. The main strikes are flat — no accents — and the sound runs through a mastering chain of glue compression, a −3.5 dB limiter and a soft clipper that caps the loudest possible moment at −1.07 dBFS. MIDI out gives each sounding voice its own channel, with the bass on a fifth, and bends every note to its exact Pythagorean pitch. Leave the tab, and the music stops.</div>
 <footer class="lkf">
@@ -382,6 +382,7 @@ function noteNameFromMf(mf){ var m=Math.round(mf); return nameFor(m,preset.flat)
 var strikeLog=[], ndSig="";
 var lastDegs=[];   /* fill layer: combined degrees of the last three main strikes, for answer-backs */
 var FILL_LOG=[];   /* fill layer: every fill scheduled (kind, degrees, landing), for verification */
+var FILL_RINGS=[];   /* FILL RADIATION (2026-12-23, v4 adopted the same day): one ring event {dot, at, acc} per fill note, drawn from the dot the fill lands on; v4 (Calvin: "bring it to match the regularly scheduled notes") gives each fill note exactly a main strike's own visual treatment on that dot — the same ripple train and the same ink core, no stronger, no weaker (v1 too subtle, v2 too strong, v3 a step back; the swell is gone, strikes don't swell) */
 function vampRootName(half,rp){return nameFor((rp===undefined?ROOT_PC:rp)+preset.vamp[half],preset.flat);}
 
 /* ---------- synth ---------- */
@@ -719,7 +720,7 @@ function peekStrike(liNext,elNext){
     if(ringN>=3)half=1-chordHalf;
   }
   var di=cand.length?cand[0].i:(cyrb53(hash+"fl"+liNext)%dots.length);
-  return {deg:seq[pathPtr%seq.length]+wf, oct:dots[di].oct, half:half};
+  return {deg:seq[pathPtr%seq.length]+wf, oct:dots[di].oct, half:half, dot:di};   /* dot: the first-strike dot of that tick — the fill's radiation source (2026-12-23) */
 }
 function scheduleFill(t,li,el){
   var slot=S.fillSlots.indexOf(li); if(slot<0)return;
@@ -748,9 +749,11 @@ function scheduleFill(t,li,el){
     var nf=noteFreq(degs[i],land.oct,land.half);
     mfs.push(+nf.mf.toFixed(5));
     voiceStrike(nf,vel,tt);
+    FILL_RINGS.push({dot:land.dot, at:tt-t0aud, acc:acc});   /* radiation: this note rings from the dot it is heading for */
   }
+  if(FILL_RINGS.length>128)FILL_RINGS.splice(0,FILL_RINGS.length-128);
   FILL_LOG.push({loop:Math.floor((t-t0aud)/LOOP_SEC),afterTick:li,slot:slot,kind:kind,acc:acc,vel:vel,dir:ansDir,
-    climber:CLIMBERS[S.climber].n,degs:degs,mfs:mfs,landDeg:land.deg,landMf:mfs[n-1],landAt:+(t-t0aud+STEP).toFixed(4)});
+    climber:CLIMBERS[S.climber].n,degs:degs,mfs:mfs,landDeg:land.deg,landDot:land.dot,landMf:mfs[n-1],landAt:+(t-t0aud+STEP).toFixed(4)});
 }
 function pump(){
   if(!timer)return;
@@ -934,6 +937,7 @@ function draw(ts){
     cx2d.beginPath(); cx2d.moveTo(proj[gi-1].x,proj[gi-1].y); cx2d.lineTo(proj[gi].x,proj[gi].y); cx2d.stroke();
   }
   var order=proj.slice().sort(function(a,b2){return a.z-b2.z;});
+  if(FILL_RINGS.length&&el-FILL_RINGS[0].at>4)FILL_RINGS=FILL_RINGS.filter(function(e){return el-e.at<4;});
   var curLp=Math.floor(el/LOOP_SEC);
   for(var oi=0;oi<order.length;oi++){
     var pr=order[oi], i=pr.i;
@@ -945,6 +949,10 @@ function draw(ts){
     var wp=Math.PI*(d.dir*el/LOOP_SEC*d.h+2*d.ph);
     var x=pr.x+Math.cos(wp)*3.5*ZOOM,
         y=pr.y+Math.sin(wp)*3.5*ZOOM, rad=(2+3*b)*dScale*ZOOM;
+    /* (FILL RADIATION v4: no bead swell here — a main strike does
+       not change its bead's radius, so a fill note doesn't either.
+       The fill's strike-weight shows in the ripple train and the
+       ink core below, exactly as a strike's does.) */
     cx2d.globalAlpha=(0.25+0.75*b)*dAlpha;
     var gs=rad*6;
     cx2d.drawImage(glowSprite(d.color),x-gs/2,y-gs/2,gs,gs);
@@ -986,6 +994,37 @@ function draw(ts){
       }
       cx2d.globalAlpha=1;
     }
+    /* FILL RADIATION (2026-12-23, Calvin's ask; v4 adopted —
+       Calvin: "bring it to match the regularly scheduled notes"):
+       while a fill plays, each of its notes gives the dot it is
+       heading for — the peeked first-strike dot of the next tick —
+       exactly a main strike's own ripple train, copied value for
+       value from the strike block above: 3 rings staggered 0.22s,
+       each expanding at 40px/s (depth-scaled) and fading over
+       1.5s, later rings at 0.75x / 0.5x alpha, lineWidth 1.5, the
+       dot's own colour. Strike visuals never scale with velocity,
+       so quiet fills (0.35) and accented fills (0.9) radiate at
+       the same weight — a fill note reads precisely as a note.
+       The matching ink core is folded into the struck-core draw
+       below. (v1 was a single faint ring, v2 overshot with a
+       stronger ring and a 1.6x bead swell, v3 stepped back to
+       1.35x; v4 drops the swell and the special ring entirely —
+       match means match.) Rings are plain canvas strokes, a
+       handful alive at once — no shadowBlur. */
+    if(playing){
+      for(var fr=0;fr<FILL_RINGS.length;fr++){
+        var fe=FILL_RINGS[fr]; if(fe.dot!==i)continue;
+        var fsince=el-fe.at;
+        if(fsince<0||fsince>=0.22*2+1.5)continue;
+        for(var frp=0;frp<3;frp++){
+          var fs2=fsince-frp*0.22;
+          if(fs2<0||fs2>=1.5)continue;
+          cx2d.globalAlpha=(1-fs2/1.5)*(1-frp*0.25)*dAlpha; cx2d.strokeStyle=d.color; cx2d.lineWidth=1.5;
+          cx2d.beginPath(); cx2d.arc(x,y,rad+fs2*40*dScale*ZOOM,0,7); cx2d.stroke();
+        }
+      }
+      cx2d.globalAlpha=1;
+    }
     /* Struck core, now ink too (Calvin 2026-12-20): the old Tidal grey
        core + pinprick become one near-black ink core, rgb(12,12,12),
        same as the permanent centre. A strike reads by size and
@@ -1001,6 +1040,17 @@ function draw(ts){
     else{
       for(var kk in keyHit){
         if(el-keyHit[kk]<STEP&&noteInst[kk]&&noteInst[kk].loop===curLp&&noteInst[kk].dots[i]){ coreA=0.55; break; }
+      }
+    }
+    /* FILL RADIATION v4: a fill note gives its correlated dot the
+       same ink core a strike gives — same 0.6*rad disc, same
+       envelope (full strength easing to 0.7 over 0.9s) — folded in
+       as a max so a fill core and a strike core never double-draw. */
+    if(playing){
+      for(var fc2=0;fc2<FILL_RINGS.length;fc2++){
+        var ce2=FILL_RINGS[fc2]; if(ce2.dot!==i)continue;
+        var cs2=el-ce2.at;
+        if(cs2>=0&&cs2<0.9){ var ca3=1-(cs2/0.9)*0.3; if(ca3>coreA)coreA=ca3; }
       }
     }
     if(coreA>0){
@@ -1061,7 +1111,7 @@ function restartPlayback(){
      after a state change could skip ticks or leave silence. */
   if(timer){clearTimeout(timer);timer=0;}
   teardownGraph(); buildGraph();
-  strikeLog=[]; ndSig=""; noteInst={}; keyHit={};
+  strikeLog=[]; ndSig=""; noteInst={}; keyHit={}; FILL_RINGS=[];
   dots.forEach(function(d){d.flash=-1e9;});
   t0aud=ctx.currentTime+0.08; tickN=0; pathPtr=0; walkF=0; chordHalf=0;
   timer=setTimeout(pump,20);
@@ -1122,7 +1172,7 @@ playBtn.onclick=async function(){
     if(ctx.state!=="running")await ctx.resume();
   }catch(e){ playBtn.textContent="▶ PLAY"; return; }
   playing=true; applyState();
-  strikeLog=[]; ndSig=""; noteInst={}; keyHit={};
+  strikeLog=[]; ndSig=""; noteInst={}; keyHit={}; FILL_RINGS=[];
   dots.forEach(function(d){d.flash=-1e9;});
   t0aud=ctx.currentTime+0.1; tickN=0; pathPtr=0; walkF=0; chordHalf=0;
   playBtn.textContent="⏸ STOP"; playBtn.classList.add("playing");
